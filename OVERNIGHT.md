@@ -51,15 +51,20 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Drill buttons show their keys on desktop (underlined H S D P R, arrows on Deviations, numbers on Bet Sizing); hidden on touch screens, where the table action underlines are also dropped.
 - H17 indexes: with the dealer hitting soft 17, 11 vs A doubles from TC -1 (hit below) and the Fab 4 15 vs A surrenders from -1. Applies at the table and in the Deviations drill, which now follows the soft 17 rule in Table Rules (default is H17) instead of always saying S17.
 - Regression rerun this session: 50+ hands full and lite including H17 with deviations, Fab 4 and surrender, every tab and drill. No console errors.
+- Feature: Table Flash in Until I answer mode keeps a best time per system and number of players (correct counts only), shown in the prompt and after each answer.
+- Feature: Run the Deck gets a Hold one back switch. One random card is removed before the run; after you answer, the result says what a full shoe ends at, what the missing card is worth and shows the card. Checked for all 6 systems (KO included), held runs keep their own best times.
+- Feature: Strategy Charts get a Count indexes switch. Every cell where the Hi-Lo true count changes the play is outlined with a small tag (S+4, D+1, R+3, P+5), read from the grading engine so it follows soft 17 and surrender rules; a note adds insurance at +3. Remembered with the other settings. Fits at 375 with no overflow.
+- Regression rerun this session: a bot played 60 hands each on full and lite (390 wide) with Illustrious 18, Fab 4 and surrender on, following the book; every decision graded correct, no console errors.
 
 ## In progress
 - Nothing half-finished.
 
 ## Next up
 - Music: dreamy waltz is the only style without an arrangement pass; it uses voices Harrison designed, so it was left alone. A headless offline render check (OfflineAudioContext per style, RMS, peak, max sample step) is the quick way to verify any music change.
-- Feature ideas: Table Flash could keep a best time for the Until I answer mode; Deviations drill for systems other than Hi-Lo would need published indexes per system; the insurance index under KO (unbalanced) could get its own drill.
+- Feature ideas: Deviations drill for systems other than Hi-Lo would need published indexes per system; the insurance index under KO (unbalanced) could get its own drill.
 
 ## Needs Harrison's decision
+- Your bet chips beside each hand sit partly over the first card's lower left corner and the seat outline. Moving them (for example below the cards, like a real betting circle) changes the table layout, so it was left alone.
 - Side bet circles use emoji icons, which look less premium than the rest of the table. Replacing them with drawn icons changes their look, so it was left alone.
 - Session persistence means a reload no longer resets the bankroll and stats. Reset in the Session card clears it. Say if a reload should start clean instead.
 - The hole card flip, chip stack, discard rack and result glow also run on lite. They are CSS only and light, so they were kept there; strip them in make-lite.py if lite should stay plainer.
