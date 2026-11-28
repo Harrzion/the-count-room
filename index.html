@@ -2725,9 +2725,14 @@ function ensureAudio(){
   const C=window.AudioContext||window.webkitAudioContext;
   if(!C) return;
   AU.ctx=new C();
-  AU.master=AU.ctx.createGain(); AU.master.gain.value=AU.muted?0:1; AU.master.connect(AU.ctx.destination);
+  AU.limiter=AU.ctx.createDynamicsCompressor();
+  AU.limiter.threshold.value=-6; AU.limiter.knee.value=4; AU.limiter.ratio.value=12;
+  AU.limiter.attack.value=0.003; AU.limiter.release.value=0.15;
+  AU.limiter.connect(AU.ctx.destination);
+  AU.master=AU.ctx.createGain(); AU.master.gain.value=AU.muted?0:1; AU.master.connect(AU.limiter);
   AU.sfxG=AU.ctx.createGain(); AU.sfxG.gain.value=S.cfg.sfx?1:0; AU.sfxG.connect(AU.master);
-  AU.musG=AU.ctx.createGain(); AU.musG.gain.value=S.cfg.music?1:0; AU.musG.connect(AU.master);
+  AU.musTrim=AU.ctx.createGain(); AU.musTrim.connect(AU.master);
+  AU.musG=AU.ctx.createGain(); AU.musG.gain.value=S.cfg.music?1:0; AU.musG.connect(AU.musTrim);
   AU.echoIn=AU.ctx.createGain();
   const dly=AU.ctx.createDelay(1.2); dly.delayTime.value=0.64;
   const fb=AU.ctx.createGain(); fb.gain.value=0.4;
@@ -3238,12 +3243,16 @@ const MUSIC_DEFS={
   jazz:{bar:4*JZ_B,play:playJazzBar},
   dreamy:{bar:DW_BAR*DW_E8,play:playDreamyBar}
 };
+// Per-style loudness trims so every style sits at roughly the same level (measured RMS).
+const MUSIC_TRIM={ballad:1.13,lounge:1.72,stomp:0.85,country:1.33,pop:0.62,space:0.9,jazz:1.44,dreamy:0.76};
 function startMusic(){
   if(!AU.ctx||AU.musicTimer) return;
   let next=AU.ctx.currentTime+0.1;
   const loop=()=>{
     if(!S.cfg.music||AU.muted){ next=AU.ctx.currentTime+0.1; return; }
     const def=MUSIC_DEFS[S.cfg.musicStyle]||MUSIC_DEFS.ballad;
+    const trim=MUSIC_TRIM[S.cfg.musicStyle]||1;
+    if(AU.musTrim&&AU.trimFor!==S.cfg.musicStyle){ AU.trimFor=S.cfg.musicStyle; AU.musTrim.gain.setTargetAtTime(trim,AU.ctx.currentTime,0.4); }
     while(next<AU.ctx.currentTime+1.6){
       def.play(AU.chord,next);
       AU.chord++; next+=def.bar;
