@@ -1422,6 +1422,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
     <div class="dm" id="dmDev">
       <div class="drill-controls">
         <button class="act primary" id="devNew">New card</button>
+        <div class="dc" data-info="ddevset">Index set
+          <select id="devSet"><option value="i18" selected>Illustrious 18</option><option value="fab4">Fab 4</option><option value="both">Both</option></select>
+        </div>
         <div class="drill-score" id="devScore">0 / 0</div>
       </div>
       <div class="stage">
@@ -2725,7 +2728,8 @@ const INFO={
   drlive:["Live count","Shows the correct running count while you drill."],
   drun:["Run the Deck","Cards flash at your speed. Keep the count and enter it at the end."],
   dbs:["Basic Strategy","A hand against a dealer upcard. Pick the book play for the table rules you have set. No count involved, this is the base every index play is built on."],
-  dbsmix:["Hands","Drill every hand type, or focus on hard totals, soft totals or pairs."],
+  dbsmix:["Hands","Drill every hand type, or focus on hard totals, soft totals or pairs. Tough spots are the close calls players miss most. Your mistakes replays the basic strategy hands you got wrong at the table."],
+  ddevset:["Index set","Illustrious 18 are the most valuable count based plays. Fab 4 are the four surrender plays, used where late surrender is offered."],
   dest:["Deck Estimation","Guess how many decks are in the discard tray, within half a deck."],
   dtc:["True Count","Given a running count and decks left, enter the whole number true count."],
   ddev:["Deviations","A hand and a true count. Pick the correct play."],
@@ -3839,13 +3843,16 @@ const DEVQ=[
   ["10,10 vs 5","P",5],["10,10 vs 6","P",4],
   ["Insurance: dealer shows A","I",3]
 ];
-const DEVBTN={S:["Stand","Hit"],D:["Double","Hit"],P:["Split","Stand"],I:["Take it","Decline"]};
+const DEVQ_FAB4=[["14 vs 10","R",3],["15 vs 10","R",0],["15 vs 9","R",2],["15 vs A","R",1]];
+const DEVBTN={R:["Surrender","Hit"],S:["Stand","Hit"],D:["Double","Hit"],P:["Split","Stand"],I:["Take it","Decline"]};
 const DEVST={cur:null,n:0,ok:0};
 function newDevQ(){
-  const q=DEVQ[Math.floor(Math.random()*DEVQ.length)];
+  const set=el("devSet").value;
+  const pool=set==="fab4"?DEVQ_FAB4:set==="both"?DEVQ.concat(DEVQ_FAB4):DEVQ;
+  const q=pool[Math.floor(Math.random()*pool.length)];
   const tc=q[2]+Math.floor(Math.random()*5)-2;
   DEVST.cur={kind:q[1],idx:q[2],tc};
-  el("devQ").innerHTML=`${q[0]} &nbsp;·&nbsp; TC ${tc>0?"+":""}${tc}<small>Hi-Lo · dealer stands on 17 · best play?</small>`;
+  el("devQ").innerHTML=`${q[0]} &nbsp;·&nbsp; <span style="white-space:nowrap">TC ${tc>0?"+":""}${tc}</span><small>Hi-Lo · dealer stands on 17${q[1]==="R"?" · late surrender":""} · best play?</small>`;
   el("devFb").textContent=""; el("devFb").className="drill-fb";
   const opts=el("devOpts"); opts.innerHTML="";
   DEVBTN[q[1]].forEach((label,i)=>{
@@ -3868,6 +3875,7 @@ function newDevQ(){
   });
 }
 el("devNew").onclick=newDevQ;
+el("devSet").onchange=newDevQ;
 /* basic strategy drill, graded with the same book the table uses */
 const BSQ={cur:null,n:0,ok:0};
 function bsCard(r){
