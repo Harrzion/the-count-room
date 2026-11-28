@@ -22,14 +22,18 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Phone: Surrender button is hidden when the table has no surrender, so the action tray is one row and covers less of the table.
 - Feature: discard rack on the table (top left) that fills as the shoe is dealt, for judging decks remaining by eye. Pairs with the Decks left readout switch.
 - Feature: True count in checks (Training card, on by default). Balanced systems get a second question after the running count; within half a point is correct. Separate True count checks tally in Session.
+- Graphics: settled hands react. Your winning hands glow gold, losing hands fade back, and your net for each hand (+$50, -$25, Push) rises over the cards.
+- Music bug: hats, snare and the deal sound let one full scale noise sample through before their envelope (audible tick, peaks near -3 dB on Casino Jazz). All noise and effect voices now start from silence. Measured offline: no sample jumps above 0.13, jazz peak now -10 dB.
+- Music arrangement: piano stomp gets claps on 2 and 4 in melody sections and a clap fill every 8 bars; synth pop gets a snare fill every 8 bars and crashes at section changes; casino jazz gets brushes on 2 and 4, a triplet fill and a crash when the melody enters; country ballad gets brushes in the chorus. Levels re-measured, unchanged within 0.5 dB.
 
 ## In progress
 - Nothing half-finished.
 
 ## Next up
-- Graphics: win/lose result transitions; chips paid out or collected from the betting spot.
-- Music: arrangement pass per style (variation every 8 bars, fills), check loop seams.
-- Feature ideas: deck estimation drill (show a discard rack, ask decks left); remember session stats between visits.
+- Graphics: chips paid out to or collected from your hand at settle (the felt chip stack currently shows only while betting).
+- Music: slow waltz, lounge, space organ and dreamy waltz have not had an arrangement pass yet (counter melodies, section changes). A headless offline render check (OfflineAudioContext, all styles, RMS, peak, max sample step) is a quick way to verify any change.
+- Feature ideas: remember session stats and bankroll between visits; deck estimation drill could reuse the new table discard rack look (Count Drill already has a deck estimation mode).
 
 ## Needs Harrison's decision
+- The hole card flip, chip stack, discard rack and result glow also run on lite. They are CSS only and light, so they were kept there; strip them in make-lite.py if lite should stay plainer.
 - Work brief says lite has no music; lite currently keeps music and sound effects (an earlier commit chose that). Left as is.
