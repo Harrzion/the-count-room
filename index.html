@@ -463,6 +463,10 @@ td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
 .miss b{color:var(--cream);font-family:var(--mono)}
 .miss .tag{color:var(--brass);font-size:10.5px;letter-spacing:.06em}
 .miss-empty{font-size:12px;color:#8b8f98;font-style:italic}
+.recap-chart{background:#0d0f12;border:1px solid #ffffff10;border-radius:9px;padding:6px;margin-bottom:6px}
+.recap-chart svg{display:block;width:100%;height:84px}
+.recap-key{display:flex;gap:14px;font-size:10.5px;color:#8b8f98;letter-spacing:.04em;margin-bottom:4px}
+.recap-key i{display:inline-block;width:10px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
 @keyframes missIn{from{transform:translateX(-8px);opacity:0}to{transform:none;opacity:1}}
 
 .ramp-line{font-family:var(--mono);font-size:11px;color:var(--cream-dim);line-height:1.9;letter-spacing:.02em}
@@ -1313,6 +1317,11 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
         <div class="miss-list" id="missList"><div class="miss-empty">Clean sheet so far.</div></div>
       </div>
 
+      <div class="rail-card" id="rc-shoe">
+        <h3 data-info="shoerecap">Last Shoe</h3>
+        <div id="shoeRecap"><div class="miss-empty">After each shuffle, your bets are shown against the count.</div></div>
+      </div>
+
       
     </aside>
   </div>
@@ -1747,6 +1756,11 @@ function rampUnits(tc){
 
 function newShoe(){
   const c=S.cfg;
+  if(S.shoeLog&&S.shoeLog.length>=3){
+    S.lastShoe={log:S.shoeLog,system:S.live.system,bal:SYSTEMS[S.live.system].bal};
+    if(typeof renderShoeRecap==="function") renderShoeRecap();
+  }
+  S.shoeLog=[];
   S.live={decks:c.decks, s17:c.s17, das:c.das, sur:c.sur, system:c.system};
   S.shoe=buildShoe(c.decks); S.pos=0;
   S.cut=Math.floor(S.shoe.length*c.pen);
@@ -2188,6 +2202,36 @@ function renderSpark(){
   d.forEach((p,i)=>{ if(p.m) out+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.b).toFixed(1)+'" r="2.6" fill="#d4574a"/>'; });
   svg.innerHTML=out;
 }
+function renderShoeRecap(){
+  const box=el("shoeRecap");
+  if(!box) return;
+  const L=S.lastShoe;
+  if(!L){ box.innerHTML=`<div class="miss-empty">After each shuffle, your bets are shown against the count.</div>`; return; }
+  const n=L.log.length, W=260, H=84, pad=4;
+  const maxU=Math.max(...L.log.map(p=>p.u),1);
+  const cAbs=Math.max(3,...L.log.map(p=>Math.abs(p.c)));
+  const bw=(W-pad*2)/n;
+  const cy=v=>H/2-(v/cAbs)*(H/2-pad);
+  let svg=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#ffffff1a" stroke-width="1" stroke-dasharray="3 4"/>`;
+  L.log.forEach((p,i)=>{
+    const bh=(p.u/maxU)*(H-pad*2);
+    svg+=`<rect x="${(pad+i*bw+bw*0.15).toFixed(1)}" y="${(H-pad-bh).toFixed(1)}" width="${Math.max(bw*0.7,1).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="#c9a24b" fill-opacity=".38"/>`;
+  });
+  svg+=`<polyline fill="none" stroke="#efe6d2" stroke-width="1.5" stroke-linejoin="round" points="${L.log.map((p,i)=>(pad+i*bw+bw/2).toFixed(1)+","+cy(p.c).toFixed(1)).join(" ")}"/>`;
+  const sorted=[...L.log].sort((a,b)=>a.c-b.c), third=Math.max(1,Math.floor(n/3));
+  const avg=a=>a.reduce((s,p)=>s+p.u,0)/a.length;
+  const lo=avg(sorted.slice(0,third)), hi=avg(sorted.slice(-third));
+  const peak=sorted[n-1].c;
+  const cName=L.bal?"true count":"running count";
+  const fmtU=u=>(Math.round(u*10)/10)+(Math.round(u*10)===10?" unit":" units");
+  box.innerHTML=`<div class="recap-key"><span><i style="background:#c9a24b99"></i>Bet</span><span><i style="background:#efe6d2;height:2px;vertical-align:3px"></i>${cName[0].toUpperCase()+cName.slice(1)}</span></div>`+
+    `<div class="recap-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${svg}</svg></div>`+
+    `<div class="kv"><span>Hands</span><b>${n} · ${L.system}</b></div>`+
+    `<div class="kv"><span>Avg bet, high counts</span><b>${fmtU(hi)}</b></div>`+
+    `<div class="kv"><span>Avg bet, low counts</span><b>${fmtU(lo)}</b></div>`+
+    `<div class="kv"><span>Spread you used</span><b>${(hi/Math.max(lo,0.01)).toFixed(1)} to 1</b></div>`+
+    `<div class="kv"><span>Peak ${cName}</span><b>${peak>0?"+":""}${L.bal?peak.toFixed(1):peak}</b></div>`;
+}
 function renderMistakes(){
   const box=el("missList");
   if(!S.mistakes.length){ box.innerHTML=`<div class="miss-empty">Clean sheet so far.</div>`; return; }
@@ -2222,6 +2266,10 @@ window.deal=async function(){
   if(S.needShuffle||S.live.decks!==S.cfg.decks||S.live.system!==S.cfg.system||
      S.live.s17!==S.cfg.s17||S.live.das!==S.cfg.das||S.live.sur!==S.cfg.sur){
     newShoe(); toast("Fresh shoe. Rules applied, count reset","",2200);
+  }
+  if(S.shoeLog){
+    const bal=SYSTEMS[S.live.system].bal;
+    S.shoeLog.push({c:bal?trueCount():S.rc,u:S.bet/S.cfg.unit});
   }
   const bankStart=S.bankroll;
   S.bankStart=bankStart;
@@ -2711,6 +2759,7 @@ const INFO={
   fab4:["Fab 4 surrenders","The four surrender index plays for the Hi-Lo count. Surrender 15 vs 10 at TC 0 or higher, 15 vs 9 at +2, 15 vs A at +1, and 14 vs 10 at +3. Below those counts, play on. Needs late surrender and Hi-Lo."],
   customramp:["Custom ramp","Set your own units for each true count. Bet grading and the profit tab both use your numbers, so edit the ramp here and watch the hourly rate move."],
   pkelly:["Find best ramp","Type the risk of ruin you can accept, and this finds the ramp with the highest hourly rate that stays at or under it, for this bankroll, unit, and game. Bets are sized in proportion to your edge at each count, then fine tuned in whole units. With play every hand, the minimum bets at bad counts drag the numbers. Wong out or backcount and the same search gets much better."],
+  shoerecap:["Last shoe","Your bet on each hand of the last shoe, in units, against the count at the moment you bet. High and low counts are the top and bottom third of the hands you played. A counter bets small when the count is low and spreads up as it rises. It appears only after the shuffle, so it never gives away the live count."],
   sparkline:["Session graph","Your bankroll after each hand. Red dots mark hands with a mistake."],
   showfelt:["Show table felt","Shows or hides the green table under the game."],
   sidebeton:["Side Bets","Shows or hides the side bet spots under the table. When off, no side money is wagered."],
@@ -3905,6 +3954,7 @@ el("resetBtn").onclick=()=>{
   S.bankroll=1000; S.bet=0; S.lastBet=25;
   S.dealer=[]; S.seats.forEach(st=>st.hands=[]);
   newShoe();
+  S.lastShoe=null; renderShoeRecap();
   toast("Session reset. Fresh shoe, $1,000 bankroll","",2600);
   render(); trayBetting(); saveSession();
 };
