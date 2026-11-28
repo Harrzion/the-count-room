@@ -211,6 +211,18 @@ main{flex:1;display:flex;flex-direction:column}
 }
 .sh-decks.low{color:#e08a4d}
 .est-decks #shoeDecks{visibility:hidden}
+.discard-rack{position:absolute;top:14px;left:150px;width:54px;z-index:2;text-align:center}
+.dr-body{position:relative;height:74px;border-radius:9px;
+  background:linear-gradient(180deg,#ffffff1a,#ffffff08 60%,#ffffff12);
+  border:1.5px solid #c9a24b70;
+  box-shadow:0 10px 20px #0008, inset 0 1px 0 #ffffff26, inset 0 -6px 10px #00000040}
+.dr-body:after{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:5px;border-radius:3px;background:linear-gradient(90deg,#ffffff2e,transparent);pointer-events:none}
+.dr-stack{position:absolute;left:7px;right:7px;bottom:5px;height:0;border-radius:2px 2px 0 0;
+  background:
+    linear-gradient(180deg,#d9cfb5 0 1.5px,transparent 1.5px),
+    repeating-linear-gradient(180deg,#efe7d2 0 2.5px,#b7ad93 2.5px 3.5px,#d8cfb8 3.5px 5px);
+  box-shadow:0 0 6px #0009, inset 0 0 4px #00000040;
+  transition:height .5s ease}
 .card.big{--s:1.45;width:calc(var(--card-w)*var(--s));height:calc(var(--card-h)*var(--s));border-radius:12px}
 .card.big .corner{top:10px;left:13px;font-size:30px}
 .card.big .corner small{font-size:24px}
@@ -935,6 +947,10 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
   .streak-board{top:8px;left:10px}
   .streak-board .sb-num{font-size:30px}
   .shoe-visual{width:104px;right:8px;top:4px}
+  .discard-rack{left:10px;top:52px;width:34px}
+  .discard-rack .sh-label{display:none}
+  .discard-rack .dr-body{height:50px;border-radius:7px}
+  .dr-stack{left:5px;right:5px;bottom:4px}
   .sh-body{height:50px}
   .sh-window{width:44px;top:6px;bottom:6px}
   .sh-roller{right:26px;height:18px;width:7px}
@@ -1053,6 +1069,10 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
             <div class="sh-sliver"></div>
           </div>
           <div class="sh-decks" id="shoeDecks">6.0 decks</div>
+        </div>
+        <div class="discard-rack" data-info="discards">
+          <span class="sh-label">DISCARDS</span>
+          <div class="dr-body"><div class="dr-stack" id="discardStack"></div></div>
         </div>
         <div class="streak-board" data-info="ststreak"><div class="sb-num" id="tblStreak">0</div><div class="sb-label">Streak</div></div>
         <div class="felt-text">
@@ -1851,6 +1871,8 @@ function render(){
     const frac=Math.max(0,Math.min(1,(S.shoe.length-S.pos)/S.shoe.length));
     const st=el("shoeStack"), dk=el("shoeDecks");
     if(st) st.style.height=(frac*100).toFixed(1)+"%";
+    const ds=el("discardStack");
+    if(ds) ds.style.height="calc((100% - 10px) * "+(1-frac).toFixed(3)+")";
     if(dk){ dk.textContent=remain.toFixed(1)+" decks";
       dk.classList.toggle("low",remain<1.5); } }
   renderPlacard(); renderStats();
@@ -2559,6 +2581,7 @@ const INFO={
   hdracc:["Accuracy","Percent of graded decisions that matched the book."],
   shufflebtn:["Shuffle","Reshuffles the shoe, applies any rule changes, and resets the count."],
   prefsreset:["Restore default settings","Your settings are saved on this device and come back on your next visit. This clears them and reloads the table with the default settings. Works between hands only."],
+  discards:["Discard rack","Cards already played this shoe. At a real table you judge the decks remaining by eye from the discard rack or the shoe. Turn off the Decks left readout to practice that."],
   resetbtn:["Reset session","Resets stats, mistakes, and bankroll. Works between hands only."],
   hudedit:["Edit layout","Move the panels up and down. Order resets on reload."],
   showtotals:["Show hand totals","Shows or hides the totals under every hand."],
