@@ -12,6 +12,7 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Phone layout: 44px tap targets (nav, mute, selects, settings rows, drill buttons, footer link), safe-area insets (viewport-fit=cover), shoe no longer covers the DEALER label at 375px, keyboard hints hidden on touch, empty accuracy shows a dot instead of a colon.
 - Graphics: court cards get a refined panel (fine lattice, cream glow, gold inner frame) instead of heavy hatching; pip spacing adjusted so pips clear the corner indexes.
 - Music: all 8 styles level-matched to about -30 dB RMS (were spread over 9 dB) with per-style trims, plus a master safety limiter so music plus effects never clip.
+- Animations: deal flight and acting-seat glow now animate only transform and opacity (no per-frame repaints). Streak counter moved so its label no longer crosses the table rim.
 - Feature: Count checks setting (Training card): Off, End of shoe, Every 5 hands, Random. Auto-opens the existing count check between hands.
 
 ## In progress
