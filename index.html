@@ -352,10 +352,18 @@ td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
 .chip[data-v="500"]{--c:#7a4fd0;color:#7a4fd0}
 
 .bet-pill{
-  font-family:var(--mono);min-width:86px;text-align:center;font-size:15px;font-weight:700;
-  padding:8px 14px;border-radius:30px;color:var(--brass-bright);
-  background:#0d0f12;border:1px solid #c9a24b66;box-shadow:inset 0 0 12px #c9a24b22;
+  width:96px;height:96px;border-radius:50%;flex:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:3px solid #d9b64a;
+  background:
+    radial-gradient(circle at 34% 26%, #ffffff22 0%, transparent 42%),
+    radial-gradient(circle at 50% 55%, #1a7f57 0%, #0e5a3c 52%, #05301e 100%);
+  box-shadow:0 8px 18px #000a, inset 0 2px 6px #ffffff22, inset 0 -6px 12px #00000055;
+  position:relative;user-select:none;
 }
+.bet-pill:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px dashed #ffffff3d;pointer-events:none}
+.bet-pill em{font-style:normal;font-size:11px;letter-spacing:.3em;color:#ffffffd4;font-weight:700;text-shadow:0 1px 3px #0009}
+.bet-pill b{font-family:var(--mono);color:#ffe9a8;text-shadow:0 0 8px #e6c76e66,0 1px 3px #000a}
 .bet-pill.bump{animation:betBump .3s cubic-bezier(.3,1.6,.5,1)}
 @keyframes betBump{50%{transform:scale(1.14);box-shadow:inset 0 0 18px #c9a24b55,0 0 16px #c9a24b44}}
 
@@ -520,7 +528,7 @@ footer{padding:14px 20px 90px;text-align:center;font-size:11px;color:#8b8f98;let
 .chip.sel{transform:translateY(-7px) scale(1.1);
   box-shadow:0 1px 0 var(--cd),0 2px 0 var(--cd),0 3px 0 var(--cd),0 4px 0 #00000066,0 12px 24px #000c,0 0 0 3px var(--brass-bright),0 0 22px var(--c)}
 .bet-pill{cursor:pointer;transition:box-shadow .15s}
-.bet-pill:hover{box-shadow:inset 0 0 12px #c9a24b33,0 0 14px #c9a24b44}
+.bet-pill:hover{border-color:#f2d98c;box-shadow:0 8px 18px #000a, 0 0 18px #c9a24b55, inset 0 2px 6px #ffffff22;transform:translateY(-3px)}
 
 .side-spot{width:78px;height:78px;gap:1px}
 .side-spot .ss-rtp{font-family:var(--mono);font-size:8.5px;color:#8b8f98;letter-spacing:.02em}
@@ -633,7 +641,7 @@ nav button{font-size:14.5px;padding:9px 18px}
 .info-hint{font-size:12px}
 .act{font-size:15px;padding:11px 24px}
 .tray .hint{font-size:13px}
-.bet-pill{font-size:16px;min-width:104px}
+.bet-pill b{font-size:16px}
 .placard .digits{font-size:50px}
 .placard .sub{font-size:13px}
 
@@ -685,7 +693,7 @@ nav button{font-size:16px;padding:10px 20px}
 .info-hint{font-size:13px}
 .act{font-size:16.5px;padding:12px 26px;border-radius:13px}
 .tray .hint{font-size:14px}
-.bet-pill{font-size:17.5px;min-width:112px;padding:9px 16px}
+.bet-pill b{font-size:17px}
 .chip{width:60px;height:60px}
 .chip span{font-size:15px}
 .placard .digits{font-size:56px}
@@ -908,11 +916,13 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
   .side-spot .ss-rtp{font-size:7.5px}
   .side-spot .ss-amt{font-size:11.5px;min-height:13px}
   .settings-strip{margin-top:14px;gap:10px}
-  .tray{flex-wrap:wrap;gap:7px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:center}
+  .tray{flex-wrap:wrap;gap:7px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:flex-start}
   .tray .hint{display:none}
   .chip{width:46px;height:46px}
   .chip span{font-size:12px}
-  .bet-pill{font-size:13.5px;min-width:80px;padding:7px 9px}
+  .bet-pill{width:72px;height:72px;border-width:2.5px}
+  .bet-pill em{font-size:9px}
+  .bet-pill b{font-size:13px}
   .act{font-size:13px;padding:9px 11px;border-radius:10px}
   #play,#drill,#charts,#profit{padding-bottom:180px}
   .placard .digits{font-size:38px}
@@ -1842,7 +1852,7 @@ function trayBetting(){
     <div class="chips" data-info="chips">
       ${[5,25,100,500].map(v=>`<button class="chip${v===S.activeChip?" sel":""}" data-v="${v}" onclick="pickChip(${v})"><span>${v}</span></button>`).join("")}
     </div>
-    <span class="bet-pill" id="betPill" data-info="chips" onclick="addChip(S.activeChip)" title="Click to add the selected chip">BET ${money(S.bet)}</span>
+    <span class="bet-pill" id="betPill" data-info="chips" onclick="addChip(S.activeChip)" title="Click to add the selected chip"><em>BET</em><b id="betAmt">${money(S.bet)}</b></span>
     <button class="act ghost" onclick="clearBet()">Clear</button>
     <button class="act ghost" onclick="doShuffle()" data-info="shufflebtn">Shuffle</button>
     <button class="act primary" onclick="deal()" ${S.bet>0?"":"disabled"}>Deal <span style="opacity:.6;font-size:11px">(space / enter)</span></button>
@@ -1861,7 +1871,7 @@ function trayWait(msg){ tray(`<span class="hint">${msg}</span>`); }
 function bumpBet(){
   const p=el("betPill");
   if(!p) return;
-  p.textContent="BET "+money(S.bet);
+  const ba=el("betAmt"); if(ba) ba.textContent=money(S.bet);
   p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump");
 }
 
