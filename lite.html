@@ -202,6 +202,7 @@ main{flex:1;display:flex;flex-direction:column}
   text-shadow:0 1px 3px #000a;letter-spacing:.03em;
 }
 .sh-decks.low{color:#e08a4d}
+.est-decks #shoeDecks{visibility:hidden}
 .card.big{--s:1.45;width:calc(var(--card-w)*var(--s));height:calc(var(--card-h)*var(--s));border-radius:12px}
 .card.big .corner{top:10px;left:13px;font-size:30px}
 .card.big .corner small{font-size:24px}
@@ -1089,6 +1090,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
           <label class="set" data-info="fab4">Fab 4 surrenders
             <span class="switch"><input type="checkbox" id="setFab4"><i></i></span>
           </label>
+          <label class="set" data-info="decksreadout">Decks left readout
+            <span class="switch"><input type="checkbox" id="setDecksReadout" checked><i></i></span>
+          </label>
           <label class="set" data-info="autocheck">Count checks
             <select id="setAutoCheck"><option value="off" selected>Off</option><option value="shoe">End of shoe</option><option value="five">Every 5 hands</option><option value="random">Random</option></select>
           </label>
@@ -1614,7 +1618,7 @@ function insuranceBook(o){ return (o.dev && o.sysHiLo && o.tc!==null && o.tc>=3)
 /* ================= app state ================= */
 const S = {
   cfg:{decks:6, others:0, s17:false, das:true, sur:false, speed:420, system:"Hi-Lo", dev:false, pen:0.75, unit:25, gradeBet:false,
-       leaks:false, hardMode:false, pressure:false, mathDiff:"easy", chatter:false, sfx:true, music:true, musicStyle:'ballad', autofit:true, mathFreq:'normal', showTotals:true, side:{pp:0,t3:0,ll:0,rm:0,lk:0,bu:0,md:0}, felt:true, sideOn:true, rampHud:true, clock:false, clockSec:3, fab4:false, autoCheck:'off', customRamp:false, ramp:[1,2,4,8,10,12], spark:true},
+       leaks:false, hardMode:false, pressure:false, mathDiff:"easy", chatter:false, sfx:true, music:true, musicStyle:'ballad', autofit:true, mathFreq:'normal', showTotals:true, side:{pp:0,t3:0,ll:0,rm:0,lk:0,bu:0,md:0}, felt:true, sideOn:true, rampHud:true, clock:false, clockSec:3, fab4:false, autoCheck:'off', decksReadout:true, customRamp:false, ramp:[1,2,4,8,10,12], spark:true},
   live:{decks:6, s17:false, das:true, sur:false, system:"Hi-Lo"}, // rules locked to current shoe
   shoe:[], pos:0, cut:0, rc:0, needShuffle:false,
   bankroll:1000, bet:0, lastBet:25, insured:false,
@@ -1797,7 +1801,7 @@ function render(){
   animateDeals();
   el("hdrBank").textContent=money(S.bankroll);
   el("hdrAcc").textContent=S.stats.dec?Math.round(100*S.stats.decOK/S.stats.dec)+"%":"·";
-  el("hdrShoe").textContent=`Shoe ${S.pos}/${S.shoe.length}${S.needShuffle?" · shuffle next":""}`;
+  el("hdrShoe").textContent=(S.cfg.decksReadout?`Shoe ${S.pos}/${S.shoe.length}`:"Shoe")+(S.needShuffle?" · shuffle next":"");
   { const remain=(S.shoe.length-S.pos)/52;
     const frac=Math.max(0,Math.min(1,(S.shoe.length-S.pos)/S.shoe.length));
     const st=el("shoeStack"), dk=el("shoeDecks");
@@ -2514,6 +2518,7 @@ const INFO={
   showtotals:["Show hand totals","Shows or hides the totals under every hand."],
   shotclock:["Shot clock","A timer on every decision. Run out of time and it counts as a mistake, then the book play is made for you."],
   clocktime:["Clock time","How long you get per decision."],
+  decksreadout:["Decks left readout","Shows the exact decks remaining under the shoe and the card count in the header. Turn it off to estimate decks left from the shoe and discards, the way you must in a casino."],
   autocheck:["Count checks","Stops play and asks for the running count. End of shoe checks when the cut card comes out, Every 5 hands checks on a fixed beat, Random checks about one hand in five so you never know when it is coming. Results add to Count checks in the session panel."],
   fab4:["Fab 4 surrenders","The four surrender index plays for the Hi-Lo count. Surrender 15 vs 10 at TC 0 or higher, 15 vs 9 at +2, 15 vs A at +1, and 14 vs 10 at +3. Below those counts, play on. Needs late surrender and Hi-Lo."],
   customramp:["Custom ramp","Set your own units for each true count. Bet grading and the profit tab both use your numbers, so edit the ramp here and watch the hourly rate move."],
@@ -3757,6 +3762,7 @@ function resolveBuster(){
 el("setTotals").onchange=e=>{S.cfg.showTotals=e.target.checked; render();};
 el("setClock").onchange=e=>{S.cfg.clock=e.target.checked;};
 el("setClockSec").onchange=e=>{S.cfg.clockSec=+e.target.value;};
+el("setDecksReadout").onchange=e=>{S.cfg.decksReadout=e.target.checked; document.body.classList.toggle("est-decks",!S.cfg.decksReadout); render();};
 el("setAutoCheck").onchange=e=>{S.cfg.autoCheck=e.target.value;};
 function maybeAutoCheck(shoeEnded){
   const m=S.cfg.autoCheck;

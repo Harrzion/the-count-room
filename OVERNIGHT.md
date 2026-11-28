@@ -15,13 +15,15 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Animations: deal flight and acting-seat glow now animate only transform and opacity (no per-frame repaints). Streak counter moved so its label no longer crosses the table rim.
 - Feature: Count checks setting (Training card): Off, End of shoe, Every 5 hands, Random. Auto-opens the existing count check between hands.
 
+- Feature: Decks left readout switch (Training card). Off hides the exact decks figure under the shoe and the card count in the header so deck estimation is practiced at the table.
+
 ## In progress
 - Nothing half-finished.
 
 ## Next up
 - Graphics: chip stacks on the bet spot, smoother card flip (3D rotateY), win/lose result transitions.
 - Music: arrangement pass per style (variation every 8 bars, fills), check loop seams.
-- Feature ideas: discard tray visual plus option to hide the decks-left readout so deck estimation is trained at the table; true count check variant of Count checks.
+- Feature ideas: discard tray visual next to the shoe (pairs with the Decks left readout switch); true count step in Count checks for balanced systems; remember settings between visits (localStorage).
 - Phone at 375x667: action tray covers the lower part of the player hand while acting; consider a slimmer tray.
 
 ## Needs Harrison's decision
