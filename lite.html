@@ -393,6 +393,10 @@ main{flex:1;display:flex;flex-direction:column}
 .strategy-table td{color:#111;font-weight:700}
 td.H{background:#e8ecf2} td.S{background:#f2c14e} td.D{background:#7fb7f0} td.Ds{background:#a9c8ef}
 td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
+.strategy-table td small{display:block;font-size:.72em;font-weight:600;line-height:1.1;margin-top:2px;color:#0f1a2e;opacity:.78;letter-spacing:.02em}
+.strategy-table td.idx{box-shadow:inset 0 0 0 2px #0f1a2e55}
+.chart-toggle{display:flex;align-items:center;gap:12px;min-height:44px;font-size:13px;color:var(--cream);letter-spacing:.04em;cursor:pointer;align-self:flex-start}
+.idx-note{font-size:12.5px;color:var(--cream-dim);line-height:1.6;margin-top:8px;max-width:70ch}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--cream-dim);margin-top:8px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .charts-scroll{overflow-x:auto;padding-bottom:6px}
@@ -1538,6 +1542,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
 <section class="panel" id="charts">
   <div class="charts-inner">
     <p class="note" id="chartNote"></p>
+    <label class="chart-toggle" data-info="chartidx">Count indexes
+      <span class="switch"><input type="checkbox" id="setChartIdx"><i></i></span>
+    </label>
     <div class="chart-block"><h3>Hard totals</h3><div class="charts-scroll" id="chartHard"></div></div>
     <div class="chart-block"><h3>Soft totals</h3><div class="charts-scroll" id="chartSoft"></div></div>
     <div class="chart-block"><h3>Pairs</h3><div class="charts-scroll" id="chartPairs"></div></div>
@@ -1549,6 +1556,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       <span><i style="background:#8fd19e"></i>P: split</span>
       <span><i style="background:#e39a90"></i>Rh/Rs/Rp: surrender, else hit/stand/split</span>
     </div>
+    <p class="idx-note" id="idxNote" style="display:none">Outlined cells change with the Hi-Lo true count. The small tag is the play and the index: S+4 means stand at a true count of +4 or higher. These are the Illustrious 18 and Fab 4 surrender plays the table grades when those settings are on. Take insurance at +3 or higher.</p>
   </div>
 </section>
 
@@ -2780,6 +2788,7 @@ function fillSystems(sel){
 }
 fillSystems(el("setSystem")); fillSystems(el("drSystem"));
 el("setDecks").onchange=e=>{S.cfg.decks=+e.target.value; buildCharts();};
+el("setChartIdx").onchange=()=>buildCharts();
 el("setSeats").onchange=e=>{S.cfg.others=+e.target.value;};
 el("setS17").onchange=e=>{S.cfg.s17=e.target.value==="s"; buildCharts();};
 el("setDAS").onchange=e=>{S.cfg.das=e.target.checked; buildCharts();};
@@ -2837,6 +2846,7 @@ const INFO={
   drspeed:["Drill speed","How long each flash stays on screen."],
   drpace:["Pace","Timed flashes cards at the speed you set. Your pace shows the next cards when you tap the cards or press Space, and times the whole run. Your best time with a correct count is kept for each system, deck count and cards per flash."],
   drlive:["Live count","Shows the correct running count while you drill."],
+  chartidx:["Count indexes","Marks every cell where the Hi-Lo true count changes the play, with the play and the index. The tags come from the engine that grades the table, so they follow the soft 17 and surrender rules set in Table Rules."],
   drhold:["Hold one back","One random card is taken out before the run. A full shoe always ends at the same count, so your final count tells you what the missing card is worth. It is shown after you answer."],
   drun:["Run the Deck","Cards flash at your speed. Keep the count and enter it at the end."],
   dbs:["Basic Strategy","A hand against a dealer upcard. Pick the book play for the table rules you have set. No count involved, this is the base every index play is built on. On a keyboard, H, S, D, P and R answer."],
@@ -3078,19 +3088,40 @@ function labelFor(cards,up,pair){
 }
 const UPS=[2,3,4,5,6,7,8,9,10,11];
 const upTxt=u=>u===11?"A":u;
+// Hi-Lo index for a chart cell, read from the same engine the table grades with
+// (Illustrious 18 plus Fab 4 surrenders): the lowest true count at which the play changes.
+const MOVE_TAG={hit:"H",stand:"S",double:"D",split:"P",surrender:"R"};
+const MOVE_NAME={hit:"Hit",stand:"Stand",double:"Double",split:"Split",surrender:"Surrender"};
+function chartIndex(cards,up,pair){
+  const at=tc=>bookMove(cards,up,chartOpts({canSplit:pair,dev:true,fab4:true,sysHiLo:true,tc})).a;
+  let prev=at(-8);
+  for(let tc=-7;tc<=8;tc++){
+    const a=at(tc);
+    if(a!==prev){
+      const n=(tc>0?"+":tc<0?"−":"")+Math.abs(tc);
+      return {tag:MOVE_TAG[a]+n,title:`${MOVE_NAME[a]} at true count ${n} or higher, ${MOVE_NAME[prev].toLowerCase()} below`};
+    }
+    prev=a;
+  }
+  return null;
+}
+let showIdx=false;
 function mkTable(rows){
   let h=`<table class="strategy-table"><tr><th></th>${UPS.map(u=>`<th>${upTxt(u)}</th>`).join("")}</tr>`;
   for(const row of rows){
     h+=`<tr><th>${row.label}</th>`;
     for(const u of UPS){
       const L=labelFor(row.cards,u,row.pair||false);
-      h+=`<td class="${L}">${L}</td>`;
+      const ix=showIdx?chartIndex(row.cards,u,row.pair||false):null;
+      h+=ix?`<td class="${L} idx" title="${ix.title}">${L}<small>${ix.tag}</small></td>`:`<td class="${L}">${L}</td>`;
     }
     h+="</tr>";
   }
   return h+"</table>";
 }
 function buildCharts(){
+  showIdx=el("setChartIdx").checked;
+  el("idxNote").style.display=showIdx?"":"none";
   el("chartNote").textContent=
     `Multi-deck basic strategy for the current table rules: dealer ${S.cfg.s17?"stands on":"hits"} soft 17, `+
     `double after split ${S.cfg.das?"allowed":"not allowed"}, late surrender ${S.cfg.sur?"available":"not available"}. `+
