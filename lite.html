@@ -2815,6 +2815,7 @@ document.addEventListener("keydown",e=>{
   }
   if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
   if(document.querySelector(".modal-back.show")) return;
+  if(!el("play").classList.contains("on")) return;
   if(S.phase==="acting"){
     const map={h:"hit",s:"stand",d:"double",p:"split",r:"surrender"};
     const a=map[e.key.toLowerCase()];
