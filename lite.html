@@ -91,6 +91,21 @@ main{flex:1;display:flex;flex-direction:column}
 /* dealer */
 .dealer-zone{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px;min-height:184px}
 .zone-label{font-size:10px;letter-spacing:.3em;color:#e9dca680;text-transform:uppercase}
+/* chip stack in the player's betting spot */
+.felt-stack{display:flex;gap:5px;align-items:flex-end;justify-content:center;height:100%;padding-bottom:4px}
+.fs-col{position:relative;width:40px;height:calc(25px + var(--n)*4px)}
+.fs-chip{position:absolute;left:0;bottom:calc(var(--i)*4px);width:40px;height:25px;border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 42%, #ffffff30 0 18%, transparent 46%),
+    radial-gradient(ellipse, var(--c) 0 50%, #f4efe2cc 51% 54%, transparent 55%),
+    repeating-conic-gradient(from 10deg, var(--c) 0 33deg, #f4efe2 33deg 45deg);
+  box-shadow:0 1px 0 var(--cd),0 2px 0 var(--cd),0 3px 0 var(--cd),0 4px 3px #0008}
+.fs-chip.drop{animation:chipDrop .24s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes chipDrop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+.fs-chip[data-v="5"]{--c:#c0392b;--cd:#77221a}
+.fs-chip[data-v="25"]{--c:#1e8a55;--cd:#0f4d2f}
+.fs-chip[data-v="100"]{--c:#31353f;--cd:#111318}
+.fs-chip[data-v="500"]{--c:#7a4fd0;--cd:#452b7e}
 
 /* seats */
 .seats{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-top:auto;flex-wrap:wrap}
@@ -1768,7 +1783,22 @@ function newSeats(){
 }
 function newHand(bet,fromSplit=false){ return {cards:[],bet,done:false,busted:false,surr:false,dbl:false,bj:false,fromSplit,aceSplit:false,result:null}; }
 
+function feltStack(amt){
+  const prev=S._stackShown||{}, now={};
+  let rest=amt, html="";
+  [500,100,25,5].forEach(v=>{
+    const n=Math.min(10,Math.floor(rest/v)); rest-=Math.floor(rest/v)*v;
+    if(!n) return;
+    now[v]=n;
+    let col="";
+    for(let i=0;i<n;i++) col+=`<i class="fs-chip${i>=(prev[v]||0)?" drop":""}" data-v="${v}" style="--i:${i};animation-delay:${Math.max(0,i-(prev[v]||0))*40}ms"></i>`;
+    html+=`<div class="fs-col" style="--n:${n}">${col}</div>`;
+  });
+  S._stackShown=now;
+  return html?`<div class="felt-stack">${html}</div>`:"";
+}
 function render(){
+  if(S.phase!=="betting") S._stackShown={};
   const dz=el("dealerCards"); dz.innerHTML="";
   S.dealer.forEach((c,i)=>{
     dz.appendChild(i===1&&S.holeHidden ? backEl(c) : cardEl(c));
@@ -1788,7 +1818,7 @@ function render(){
     const hr=document.createElement("div"); hr.className="hands-row";
     if(!seat.hands.length){
       const ph=document.createElement("div"); ph.className="hand";
-      ph.innerHTML=`<div class="hand-cards"></div><div class="hand-info">${seat.you&&S.phase==="betting"?(S.bet>0?"bet "+money(S.bet):"place a bet"):""}</div>`;
+      ph.innerHTML=`<div class="hand-cards">${seat.you&&S.phase==="betting"?feltStack(S.bet):""}</div><div class="hand-info">${seat.you&&S.phase==="betting"?(S.bet>0?"bet "+money(S.bet):"place a bet"):""}</div>`;
       hr.appendChild(ph);
     }
     seat.hands.forEach((h,hi)=>{
