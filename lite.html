@@ -2288,10 +2288,7 @@ async function settle(bankStart,dealerBJ,rid){
     }
   }
   if(S.insured&&dBJ) S.bankroll+=1.5*S.lastBet;
-  if(S.side){
-    S.stats.sideNet+=S.side.net;
-    if(S.side.results.length) toast("Side bets: "+S.side.results.join(" · "),S.side.net>0?"good":"",4200);
-  }
+  if(S.side) S.stats.sideNet+=S.side.net;
   if(S.roundDecisions>0&&S.roundClean){
     S.stats.streak++;
     S.stats.bestStreak=Math.max(S.stats.bestStreak,S.stats.streak);
