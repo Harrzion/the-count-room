@@ -2332,7 +2332,8 @@ window.deal=async function(){
 
   if(S.cfg.gradeBet){
     if(SYSTEMS[S.live.system].bal){
-      const tc=trueCount();
+      // Floored to a tenth so the shown count never rounds up past the ramp step it is graded on.
+      const tc=Math.floor(trueCount()*10)/10;
       let target=rampUnits(tc)*S.cfg.unit;
       if(target>S.bankroll) target=Math.max(5,Math.floor(S.bankroll/5)*5);
       S.stats.betN++;
