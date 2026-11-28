@@ -1141,6 +1141,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
           <label class="set" data-info="fab4">Fab 4 surrenders
             <span class="switch"><input type="checkbox" id="setFab4"><i></i></span>
           </label>
+          <label class="set" data-info="tcstep">True count in checks
+            <span class="switch"><input type="checkbox" id="setTcStep" checked><i></i></span>
+          </label>
           <label class="set" data-info="decksreadout">Decks left readout
             <span class="switch"><input type="checkbox" id="setDecksReadout" checked><i></i></span>
           </label>
@@ -1263,6 +1266,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
         <div class="kv" data-info="stmain"><span>Main hands</span><b id="stMain">$0</b></div>
         <div class="kv" data-info="stside"><span>Side bets</span><b id="stSide">$0</b></div>
         <div class="kv" data-info="stquiz"><span>Count checks</span><b id="stQuiz">0 / 0</b></div>
+        <div class="kv" data-info="sttcq" id="stTcqRow" style="display:none"><span>True count checks</span><b id="stTcq">0 / 0</b></div>
         <div class="spark-wrap" id="sparkWrap" data-info="sparkline"><svg id="sparkSvg" viewBox="0 0 260 46" preserveAspectRatio="none"></svg></div>
       </div>
 
@@ -1669,7 +1673,7 @@ function insuranceBook(o){ return (o.dev && o.sysHiLo && o.tc!==null && o.tc>=3)
 /* ================= app state ================= */
 const S = {
   cfg:{decks:6, others:0, s17:false, das:true, sur:false, speed:420, system:"Hi-Lo", dev:false, pen:0.75, unit:25, gradeBet:false,
-       leaks:false, hardMode:false, pressure:false, mathDiff:"easy", chatter:false, sfx:true, music:true, musicStyle:'ballad', autofit:true, mathFreq:'normal', showTotals:true, side:{pp:0,t3:0,ll:0,rm:0,lk:0,bu:0,md:0}, felt:true, sideOn:true, rampHud:true, clock:false, clockSec:3, fab4:false, autoCheck:'off', decksReadout:true, customRamp:false, ramp:[1,2,4,8,10,12], spark:true},
+       leaks:false, hardMode:false, pressure:false, mathDiff:"easy", chatter:false, sfx:true, music:true, musicStyle:'ballad', autofit:true, mathFreq:'normal', showTotals:true, side:{pp:0,t3:0,ll:0,rm:0,lk:0,bu:0,md:0}, felt:true, sideOn:true, rampHud:true, clock:false, clockSec:3, fab4:false, autoCheck:'off', decksReadout:true, tcStep:true, customRamp:false, ramp:[1,2,4,8,10,12], spark:true},
   live:{decks:6, s17:false, das:true, sur:false, system:"Hi-Lo"}, // rules locked to current shoe
   shoe:[], pos:0, cut:0, rc:0, needShuffle:false,
   bankroll:1000, bet:0, lastBet:25, insured:false,
@@ -1677,7 +1681,7 @@ const S = {
   dealer:[], holeHidden:true,
   seats:[], userIdx:0, actSeat:-1, actHand:-1,
   peek:false, activeChip:25,
-  stats:{rounds:0, dec:0, decOK:0, net:0, quiz:0, quizOK:0, betN:0, betOK:0, streak:0, bestStreak:0, ev:0, sideNet:0},
+  stats:{rounds:0, dec:0, decOK:0, net:0, quiz:0, quizOK:0, tcq:0, tcqOK:0, betN:0, betOK:0, streak:0, bestStreak:0, ev:0, sideNet:0},
   mistakes:[], spark:[],
   resolver:null
 };
@@ -1915,6 +1919,8 @@ function renderStats(){
   const ee=el("stEV"); ee.textContent=money(ev); ee.className=ev>0?"pos":(ev<0?"neg":"");
   const lk=el("stLuck"); lk.textContent=money(luck); lk.className=luck>0?"pos":(luck<0?"neg":"");
   el("stQuiz").textContent=`${S.stats.quizOK} / ${S.stats.quiz}`;
+  el("stTcq").textContent=`${S.stats.tcqOK} / ${S.stats.tcq}`;
+  el("stTcqRow").style.display=S.stats.tcq?"":"none";
 }
 function celebrate(target){
   sfxWin();
@@ -2483,20 +2489,46 @@ el("quizBtn").onclick=()=>{
   el("quizInput").focus();
 };
 el("quizClose").onclick=()=>el("quizModal").classList.remove("show");
-el("quizSubmit").onclick=()=>{
-  const g=parseInt(el("quizInput").value,10);
+function signed(n,dp=0){ return (n>0?"+":"")+n.toFixed(dp); }
+function tableQuizSubmit(){
+  const r=el("quizResult"), inp=el("quizInput");
+  if(S.quizStage==="tc"){
+    const g=parseFloat(inp.value);
+    if(Number.isNaN(g)) return;
+    const tc=trueCount();
+    const ok=Math.abs(g-tc)<=0.5;
+    S.stats.tcq++; if(ok) S.stats.tcqOK++;
+    S.quizStage="done";
+    r.style.display="block";
+    r.style.color=ok?"var(--good)":"var(--bad)";
+    r.innerHTML=S.quizRcLine+"<br>"+(ok?"✓ Correct. ":"✗ Off. ")+`True count is <b>${signed(tc,1)}</b> with ${decksLeft().toFixed(1)} decks left`+
+      `<span style="opacity:.7"> · bet ${rampUnits(tc)}u</span>`;
+    renderStats();
+    return;
+  }
+  if(S.quizStage==="done") return;
+  const g=parseInt(inp.value,10);
   if(Number.isNaN(g)) return;
   S.stats.quiz++;
   const ok=g===S.rc;
   if(ok) S.stats.quizOK++;
   const tc=trueCount();
-  const r=el("quizResult");
   r.style.display="block";
   r.style.color=ok?"var(--good)":"var(--bad)";
-  r.innerHTML=(ok?"✓ Correct. ":"✗ Off. ")+`Running count is <b>${S.rc>0?"+":""}${S.rc}</b>`+
-    (tc===null?"":` · true count ${(tc>0?"+":"")+tc.toFixed(1)} (${decksLeft().toFixed(1)} decks left)`);
+  S.quizRcLine=(ok?"✓ Correct. ":"✗ Off. ")+`Running count is <b>${signed(S.rc)}</b>`;
+  if(tc!==null&&S.cfg.tcStep){
+    S.quizStage="tc";
+    r.innerHTML=S.quizRcLine;
+    el("quizTitle").textContent="True count";
+    el("quizPrompt").textContent=`Running count ${signed(S.rc)}. Estimate the decks left and enter the true count.`;
+    inp.value=""; inp.step="any"; inp.placeholder="0.0"; inp.focus();
+  }else{
+    S.quizStage="done";
+    r.innerHTML=S.quizRcLine+(tc===null?"":` · true count ${signed(tc,1)} (${decksLeft().toFixed(1)} decks left)`);
+  }
   renderStats();
-};
+}
+el("quizSubmit").onclick=tableQuizSubmit;
 el("quizInput").addEventListener("keydown",e=>{ if(e.key==="Enter") el("quizSubmit").click(); });
 
 /* ================= settings ================= */
@@ -2583,6 +2615,8 @@ const INFO={
   shufflebtn:["Shuffle","Reshuffles the shoe, applies any rule changes, and resets the count."],
   prefsreset:["Restore default settings","Your settings are saved on this device and come back on your next visit. This clears them and reloads the table with the default settings. Works between hands only."],
   discards:["Discard rack","Cards already played this shoe. At a real table you judge the decks remaining by eye from the discard rack or the shoe. Turn off the Decks left readout to practice that."],
+  tcstep:["True count in checks","With a balanced count (Hi-Lo, Hi-Opt I, Hi-Opt II, Omega II, Zen), every table count check asks a second question after the running count: the true count. Divide the running count by your own estimate of the decks left. Answers within half a point count as correct."],
+  sttcq:["True count checks","Correct true count answers out of true count questions asked this session. An answer within half a point of the exact true count counts as correct."],
   resetbtn:["Reset session","Resets stats, mistakes, and bankroll. Works between hands only."],
   hudedit:["Edit layout","Move the panels up and down. Order resets on reload."],
   showtotals:["Show hand totals","Shows or hides the totals under every hand."],
@@ -2699,7 +2733,7 @@ function finishDrill(stopped){
   el("quizTitle").textContent="Drill complete";
   el("quizPrompt").textContent=`${D.seen} cards shown (${D.sys}). What is the running count?`;
   el("quizResult").style.display="none";
-  el("quizInput").value="";
+  el("quizInput").value=""; el("quizInput").step="1"; el("quizInput").placeholder="0";
   el("quizModal").classList.add("show");
   el("quizInput").focus();
   el("quizSubmit").onclick=()=>{
@@ -2723,23 +2757,12 @@ function finishDrill(stopped){
 }
 function resetQuizHandler(){
   setTimeout(()=>{
-    el("quizSubmit").onclick=()=>{
-      const g=parseInt(el("quizInput").value,10);
-      if(Number.isNaN(g)) return;
-      S.stats.quiz++;
-      const ok=g===S.rc;
-      if(ok) S.stats.quizOK++;
-      const tc=trueCount();
-      const r=el("quizResult");
-      r.style.display="block";
-      r.style.color=ok?"var(--good)":"var(--bad)";
-      r.innerHTML=(ok?"✓ Correct. ":"✗ Off. ")+`Running count is <b>${S.rc>0?"+":""}${S.rc}</b>`+
-        (tc===null?"":` · true count ${(tc>0?"+":"")+tc.toFixed(1)}`);
-      renderStats();
-    };
+    el("quizSubmit").onclick=tableQuizSubmit;
   },300);
 }
 el("quizBtn").addEventListener("click",()=>{
+  S.quizStage="rc";
+  el("quizInput").step="1"; el("quizInput").placeholder="0";
   el("quizTitle").textContent="Count check";
   el("quizPrompt").textContent="What is the running count right now?";
   resetQuizHandler();
@@ -3628,7 +3651,7 @@ el("setMusicStyle").onchange=e=>{S.cfg.musicStyle=e.target.value; AU.chord=0;};
 el("setAutofit").onchange=e=>{S.cfg.autofit=e.target.checked; autoFit();};
 el("resetBtn").onclick=()=>{
   if(S.phase!=="betting"){ toast("Finish the hand first","",1800); return; }
-  Object.assign(S.stats,{rounds:0,dec:0,decOK:0,net:0,quiz:0,quizOK:0,betN:0,betOK:0,streak:0,bestStreak:0,ev:0,sideNet:0});
+  Object.assign(S.stats,{rounds:0,dec:0,decOK:0,net:0,quiz:0,quizOK:0,tcq:0,tcqOK:0,betN:0,betOK:0,streak:0,bestStreak:0,ev:0,sideNet:0});
   S.mistakes=[]; renderMistakes();
   S.spark=[{b:S.bankroll,m:false}]; renderSpark();
   S.bankroll=1000; S.bet=0; S.lastBet=25;
@@ -3834,6 +3857,7 @@ el("setClock").onchange=e=>{S.cfg.clock=e.target.checked;};
 el("setClockSec").onchange=e=>{S.cfg.clockSec=+e.target.value;};
 el("setDecksReadout").onchange=e=>{S.cfg.decksReadout=e.target.checked; document.body.classList.toggle("est-decks",!S.cfg.decksReadout); render();};
 el("setAutoCheck").onchange=e=>{S.cfg.autoCheck=e.target.value;};
+el("setTcStep").onchange=e=>{S.cfg.tcStep=e.target.checked;};
 function maybeAutoCheck(shoeEnded){
   const m=S.cfg.autoCheck;
   const due=(m==="shoe"&&shoeEnded)||(m==="five"&&S.stats.rounds%5===0)||(m==="random"&&Math.random()<0.2);
