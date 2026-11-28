@@ -990,7 +990,8 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
   main{padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
   nav button{min-height:44px}
   #muteBtn{min-width:44px;min-height:44px}
-  .rail-card button,.drill-tabs button,.drill-box button,#hudEditBtn,#peekBtn,#quizBtn,#resetBtn{min-height:44px}
+  .rail-card button,.drill-tabs button,.drill-box button,#hudEditBtn,#peekBtn,#quizBtn,#resetBtn,#prefsReset{min-height:44px}
+  .act.a-surr.rule-off{display:none}
   input[type=range]{min-height:44px}
   select{min-height:44px}
   label.set{min-height:44px}
@@ -1971,7 +1972,7 @@ function trayActions(a){
     <button class="act a-stand" data-info="actstand" onclick="userAct('stand')" ${a.stand?"":"disabled"}><u>S</u>tand</button>
     <button class="act a-double" data-info="actdouble" onclick="userAct('double')" ${a.double?"":"disabled"}><u>D</u>ouble</button>
     <button class="act a-split" data-info="actsplit" onclick="userAct('split')" ${a.split?"":"disabled"}>S<u>p</u>lit</button>
-    <button class="act a-surr" data-info="actsurr" onclick="userAct('surrender')" ${a.surrender?"":"disabled"}>Su<u>r</u>render</button>
+    <button class="act a-surr${S.live.sur?"":" rule-off"}" data-info="actsurr" onclick="userAct('surrender')" ${a.surrender?"":"disabled"}>Su<u>r</u>render</button>
   `);
 }
 function trayWait(msg){ tray(`<span class="hint">${msg}</span>`); }
