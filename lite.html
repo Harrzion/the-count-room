@@ -3684,7 +3684,7 @@ document.querySelectorAll(".drill-tabs button").forEach(b=>{
 const EST={cards:0,n:0,ok:0};
 function newPile(){
   const decks=+el("estDecks").value;
-  EST.cards=26+Math.floor(Math.random()*(decks*52-52));
+  EST.cards=26+Math.floor(Math.random()*(decks*52-52)); EST.done=false;
   el("estStack").style.height=(EST.cards*0.42).toFixed(0)+"px";
   el("estInput").value=""; el("estFb").textContent=""; el("estFb").className="drill-fb";
   el("estInput").focus();
@@ -3692,7 +3692,8 @@ function newPile(){
 el("estNew").onclick=newPile;
 el("estGo").onclick=()=>{
   const g=parseFloat(el("estInput").value);
-  if(Number.isNaN(g)||!EST.cards) return;
+  if(Number.isNaN(g)||!EST.cards||EST.done) return;
+  EST.done=true;
   const actual=EST.cards/52;
   const ok=Math.abs(g-actual)<=0.5;
   EST.n++; if(ok){EST.ok++; sfxTick();} else sfxWrong();
@@ -3708,7 +3709,7 @@ const TCQ={ans:null,n:0,ok:0};
 function newTcQ(){
   let rc=0; while(rc===0) rc=Math.floor(Math.random()*49)-24;
   const decks=(1+Math.floor(Math.random()*13))/2;
-  TCQ.ans=Math.trunc(rc/decks);
+  TCQ.ans=Math.trunc(rc/decks); TCQ.done=false;
   el("tcQ").innerHTML=`RC ${rc>0?"+":""}${rc} &nbsp;·&nbsp; ${decks} deck${decks===1?"":"s"} left<small>whole number true count · truncate toward zero · press Enter</small>`;
   el("tcInput").value=""; el("tcFb").textContent=""; el("tcFb").className="drill-fb";
   el("tcInput").focus();
@@ -3736,7 +3737,8 @@ function resetDrills(){
 el("tcNew").onclick=newTcQ;
 el("tcGo").onclick=()=>{
   const g=parseInt(el("tcInput").value,10);
-  if(Number.isNaN(g)||TCQ.ans===null) return;
+  if(Number.isNaN(g)||TCQ.ans===null||TCQ.done) return;
+  TCQ.done=true;
   const ok=g===TCQ.ans;
   TCQ.n++; if(ok){TCQ.ok++; sfxTick();} else sfxWrong();
   el("tcScore").textContent=`${TCQ.ok} / ${TCQ.n}`;
@@ -3769,6 +3771,8 @@ function newDevQ(){
     b.className="act "+(i===0?"a-double":"a-surr");
     b.textContent=label;
     b.onclick=()=>{
+      if(DEVST.cur.done) return;
+      DEVST.cur.done=true;
       const correct=DEVST.cur.tc>=DEVST.cur.idx?0:1;
       const ok=i===correct;
       DEVST.n++; if(ok){DEVST.ok++; sfxTick();} else sfxWrong();
