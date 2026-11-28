@@ -84,6 +84,22 @@ main{flex:1;display:flex;flex-direction:column}
 /* dealer */
 .dealer-zone{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px;min-height:184px}
 .zone-label{font-size:10px;letter-spacing:.3em;color:#e9dca680;text-transform:uppercase}
+/* settled hands */
+.hand{position:relative}
+.hand.res-lose .hand-cards,.hand.res-surr .hand-cards{opacity:.62;transition:opacity .6s ease}
+.hand.res-new.res-lose .hand-cards,.hand.res-new.res-surr .hand-cards{animation:handFade .6s ease both}
+@keyframes handFade{from{opacity:1}to{opacity:.62}}
+.hand.res-win,.hand.res-bj{box-shadow:0 0 0 1px #e6c76e66,0 0 22px #e6c76e30}
+.hand.res-new.res-win,.hand.res-new.res-bj{animation:handWin .7s ease-out both}
+@keyframes handWin{0%{box-shadow:0 0 0 1px #e6c76e00,0 0 0 #e6c76e00}40%{box-shadow:0 0 0 2px #f2d98ccc,0 0 34px #e6c76e88}100%{box-shadow:0 0 0 1px #e6c76e66,0 0 22px #e6c76e30}}
+.net-float{position:absolute;left:50%;top:38%;z-index:6;pointer-events:none;white-space:nowrap;
+  font-family:var(--mono);font-weight:800;font-size:16px;letter-spacing:.02em;text-shadow:0 1px 3px #000c;
+  padding:5px 12px;border-radius:999px;background:#0b1310ee;border:1px solid #ffffff22;box-shadow:0 6px 16px #000a;
+  transform:translate(-50%,0);animation:netRise 1.8s cubic-bezier(.2,.8,.3,1) forwards}
+.net-float.up{color:#f2d98c;border-color:#e6c76e77}
+.net-float.down{color:#e8a397}
+.net-float.even{color:#d9dde5}
+@keyframes netRise{0%{opacity:0;transform:translate(-50%,10px) scale(.85)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.06)}70%{opacity:1;transform:translate(-50%,-26px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
 /* chip stack in the player's betting spot */
 .felt-stack{display:flex;gap:5px;align-items:flex-end;justify-content:center;height:100%;padding-bottom:4px}
 .fs-col{position:relative;width:40px;height:calc(25px + var(--n)*4px)}
@@ -1847,7 +1863,14 @@ function render(){
     }
     seat.hands.forEach((h,hi)=>{
       const hd=document.createElement("div");
-      hd.className="hand"+(si===S.actSeat&&hi===S.actHand?" active-hand":"");
+      hd.className="hand"+(si===S.actSeat&&hi===S.actHand?" active-hand":"")+(h.res?" res-"+h.res:"");
+      if(h.res&&seat.you&&!h._floated){
+        h._floated=true; hd.classList.add("res-new");
+        const f=document.createElement("div");
+        f.className="net-float "+(h.net>0?"up":h.net<0?"down":"even");
+        f.textContent=h.net===0?"Push":(h.net>0?"+":"")+money(h.net);
+        hd.appendChild(f);
+      }
       const cc=document.createElement("div"); cc.className="hand-cards";
       h.cards.forEach(c=>cc.appendChild(cardEl(c)));
       hd.appendChild(cc);
@@ -2422,6 +2445,7 @@ async function settle(bankStart,dealerBJ,rid){
       else res="lose";
       const label={win:"WIN",lose:"LOSE",push:"PUSH",bj:"BJ 3:2",surr:"SURR"}[res];
       h.result=`<span class="badge ${res==="bj"?"bj":res==="surr"?"surr":res}">${label}</span>`;
+      h.res=res; h.net=delta-h.bet;
       if(seat.you) S.bankroll+=delta;
     }
   }
