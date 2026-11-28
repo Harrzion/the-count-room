@@ -122,6 +122,14 @@ main{flex:1;display:flex;flex-direction:column}
 .fs-chip[data-v="25"]{--c:#1e8a55;--cd:#0f4d2f}
 .fs-chip[data-v="100"]{--c:#31353f;--cd:#111318}
 .fs-chip[data-v="500"]{--c:#7a4fd0;--cd:#452b7e}
+.hand-chips{position:absolute;left:-18px;bottom:30px;z-index:4;display:flex;gap:3px;align-items:flex-end;pointer-events:none;
+  transform:scale(.78);transform-origin:left bottom;filter:drop-shadow(0 3px 4px #0007)}
+.hand-chips .hc-bet,.hand-chips .hc-pay{display:flex;gap:3px;align-items:flex-end}
+.hand-chips .fs-col:nth-child(n+3){display:none}
+.hand-chips.sweep .hc-bet{animation:chipSweep .55s cubic-bezier(.5,0,.75,0) .35s both}
+.hand-chips.paid .hc-pay .fs-chip{animation:chipPay .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(.25s + var(--i)*45ms)}
+@keyframes chipSweep{to{transform:translate(40px,-190px) scale(.7);opacity:0}}
+@keyframes chipPay{from{transform:translate(40px,-190px) scale(.7);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 
 /* seats */
 .seats{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-top:auto;flex-wrap:wrap}
@@ -1824,19 +1832,36 @@ function newSeats(){
 }
 function newHand(bet,fromSplit=false){ return {cards:[],bet,done:false,busted:false,surr:false,dbl:false,bj:false,fromSplit,aceSplit:false,result:null}; }
 
-function feltStack(amt){
-  const prev=S._stackShown||{}, now={};
-  let rest=amt, html="";
+function chipCols(amt,prev,dropDelay=40){
+  const now={}; let rest=amt, html="";
   [500,100,25,5].forEach(v=>{
     const n=Math.min(10,Math.floor(rest/v)); rest-=Math.floor(rest/v)*v;
     if(!n) return;
     now[v]=n;
     let col="";
-    for(let i=0;i<n;i++) col+=`<i class="fs-chip${i>=(prev[v]||0)?" drop":""}" data-v="${v}" style="--i:${i};animation-delay:${Math.max(0,i-(prev[v]||0))*40}ms"></i>`;
+    for(let i=0;i<n;i++) col+=`<i class="fs-chip${prev&&i>=(prev[v]||0)?" drop":""}" data-v="${v}" style="--i:${i};animation-delay:${Math.max(0,i-((prev&&prev[v])||0))*dropDelay}ms"></i>`;
     html+=`<div class="fs-col" style="--n:${n}">${col}</div>`;
   });
-  S._stackShown=now;
-  return html?`<div class="felt-stack">${html}</div>`:"";
+  return {html,now};
+}
+function feltStack(amt){
+  const s=chipCols(amt,S._stackShown||{});
+  S._stackShown=s.now;
+  return s.html?`<div class="felt-stack">${s.html}</div>`:"";
+}
+/* The user's wager sits on the felt beside each hand. At settle a win is paid
+   in from the dealer side, a loss is swept toward the dealer. */
+function handChips(h){
+  if(!h.bet) return "";
+  const settled=!!h.res, first=settled&&!h._chipsSettled;
+  if(settled) h._chipsSettled=true;
+  const lost=h.res==="lose"||h.res==="surr";
+  if(lost&&!first) return "";
+  const bet=chipCols(h.bet,settled?null:(h._chipsShown||{}));
+  if(!settled) h._chipsShown=bet.now;
+  const pay=settled&&h.net>0?chipCols(h.net,null).html:"";
+  const cls=first?(lost?" sweep":pay?" paid":""):"";
+  return `<div class="hand-chips${cls}"><div class="hc-bet">${bet.html}</div>${pay?`<div class="hc-pay">${pay}</div>`:""}</div>`;
 }
 function render(){
   if(S.phase!=="betting") S._stackShown={};
@@ -1875,6 +1900,7 @@ function render(){
       const cc=document.createElement("div"); cc.className="hand-cards";
       h.cards.forEach(c=>cc.appendChild(cardEl(c)));
       hd.appendChild(cc);
+      if(seat.you) hd.insertAdjacentHTML("beforeend",handChips(h));
       const v=handVal(h.cards);
       const info=document.createElement("div"); info.className="hand-info";
       let badge="";
