@@ -130,7 +130,7 @@ main{flex:1;display:flex;flex-direction:column}
 .card.pre-fly{opacity:0}
 .card.fly{animation:flyIn .5s cubic-bezier(.18,.85,.3,1.08) both}
 @keyframes flyIn{
-  0%{transform:translate(var(--dx,120px),var(--dy,-160px)) rotate(var(--rot,10deg)) scale(.7);opacity:0;box-shadow:0 18px 30px #000a}
+  0%{transform:translate(var(--dx,120px),var(--dy,-160px)) rotate(var(--rot,10deg)) scale(.7);opacity:0}
   30%{opacity:1}
   80%{transform:translate(calc(var(--dx,0px)*-0.03),2px) rotate(calc(var(--rot,0deg)*-0.15)) scale(1.02)}
   100%{transform:none;opacity:1}
@@ -144,8 +144,10 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes popIn{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
 .badge{animation:badgePop .25s cubic-bezier(.3,1.4,.5,1)}
 @keyframes badgePop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-.seat.acting{animation:seatGlow 1.6s ease-in-out infinite}
-@keyframes seatGlow{0%,100%{box-shadow:0 0 14px #e6c76e22}50%{box-shadow:0 0 26px #e6c76e55}}
+.seat{position:relative}
+.seat:after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px #e6c76e55;opacity:0;transition:opacity .25s}
+.seat.acting:after{animation:seatGlow 1.6s ease-in-out infinite}
+@keyframes seatGlow{0%,100%{opacity:.35}50%{opacity:1}}
 
 .table{position:relative}
 .shoe-visual{
