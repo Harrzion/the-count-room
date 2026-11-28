@@ -1397,6 +1397,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       <div class="dc" data-info="drlive">Live count
         <span class="switch"><input type="checkbox" id="drLive"><i></i></span>
       </div>
+      <div class="dc" data-info="drhold">Hold one back
+        <span class="switch"><input type="checkbox" id="drHold"><i></i></span>
+      </div>
       <button class="act primary" id="drStart">Start drill</button>
       <button class="act ghost" id="drStop" disabled>Stop</button>
     </div>
@@ -2834,6 +2837,7 @@ const INFO={
   drspeed:["Drill speed","How long each flash stays on screen."],
   drpace:["Pace","Timed flashes cards at the speed you set. Your pace shows the next cards when you tap the cards or press Space, and times the whole run. Your best time with a correct count is kept for each system, deck count and cards per flash."],
   drlive:["Live count","Shows the correct running count while you drill."],
+  drhold:["Hold one back","One random card is taken out before the run. A full shoe always ends at the same count, so your final count tells you what the missing card is worth. It is shown after you answer."],
   drun:["Run the Deck","Cards flash at your speed. Keep the count and enter it at the end."],
   dbs:["Basic Strategy","A hand against a dealer upcard. Pick the book play for the table rules you have set. No count involved, this is the base every index play is built on. On a keyboard, H, S, D, P and R answer."],
   dbsmix:["Hands","Drill every hand type, or focus on hard totals, soft totals or pairs. Tough spots are the close calls players miss most. Your mistakes replays the basic strategy hands you got wrong at the table."],
@@ -2964,6 +2968,7 @@ function startDrill(){
   D.shoe=buildShoe(decks); D.pos=0; D.seen=0;
   const sys=SYSTEMS[D.sys];
   D.rc=sys.bal?0:sys.irc(decks);
+  D.held=el("drHold").checked?D.shoe.pop():null;
   D.running=true;
   el("drStart").disabled=true; el("drStop").disabled=false;
   if(!sys.bal) toast(`${D.sys} is unbalanced: start your count at ${D.rc}`,"",3200);
@@ -2988,6 +2993,12 @@ function flashNext(){
   el("drLiveCount").textContent=el("drLive").checked?`count ${D.rc>0?"+":""}${D.rc}`:"";
   if(!D.self) D.timer=setTimeout(flashNext,+el("drSpeed").value);
 }
+// After a run with one card held back: what a full shoe ends at, and the missing card.
+function heldNote(){
+  if(!D.held||D.seen!==D.shoe.length) return "";
+  const v=SYSTEMS[D.sys].vals[D.held.r], end=D.rc+v, sg=n=>(n>0?"+":"")+n;
+  return ` A full shoe ends at <b>${sg(end)}</b>, so the missing card is worth <b>${sg(v)}</b>: it was the <b>${D.held.r}${D.held.s}</b>.`;
+}
 function finishDrill(stopped){
   const secs=D.self&&D.t0?(performance.now()-D.t0)/1000:null;
   const timed=secs!==null&&!stopped;
@@ -2997,7 +3008,7 @@ function finishDrill(stopped){
   stage.querySelectorAll(".card").forEach(c=>c.remove());
   el("drProgress").textContent=""; el("drLiveCount").textContent="";
   el("quizTitle").textContent="Drill complete";
-  el("quizPrompt").textContent=`${D.seen} cards shown (${D.sys})${timed?" in "+secs.toFixed(1)+"s":""}. What is the running count?`;
+  el("quizPrompt").textContent=`${D.seen} cards shown (${D.sys})${timed?" in "+secs.toFixed(1)+"s":""}.${D.held?" One card was held back.":""} What is the running count?`;
   el("quizResult").style.display="none";
   el("quizInput").value=""; el("quizInput").step="1"; el("quizInput").placeholder="0";
   el("quizModal").classList.add("show");
@@ -3013,7 +3024,7 @@ function finishDrill(stopped){
     r.style.color=ok?"var(--good)":"var(--bad)";
     let timeNote="";
     if(timed){
-      const key=D.sys+"|"+D.decks+"|"+D.group, best=bestTimes(), prev=best[key];
+      const key=D.sys+"|"+D.decks+"|"+D.group+(D.held?"|held":""), best=bestTimes(), prev=best[key];
       if(ok&&(!prev||secs<prev)){
         best[key]=Math.round(secs*10)/10;
         try{ localStorage.setItem(BEST_KEY,JSON.stringify(best)); }catch(e){}
@@ -3021,7 +3032,11 @@ function finishDrill(stopped){
       }else timeNote=` Time <b>${secs.toFixed(1)}s</b>`+(prev?`, best ${prev.toFixed(1)}s`:"")+(ok?".":". Times count only with a correct count.");
     }
     r.innerHTML=(ok?"✓ Nailed it. ":"✗ Off. ")+`The count after ${D.seen} cards is <b>${D.rc>0?"+":""}${D.rc}</b>.`+
-      (D.seen===D.shoe.length&&SYSTEMS[D.sys].bal?" A full balanced shoe always ends at 0: good self-check.":"")+timeNote;
+      (D.seen===D.shoe.length&&!D.held&&SYSTEMS[D.sys].bal?" A full balanced shoe always ends at 0: good self-check.":"")+heldNote()+timeNote;
+    if(D.held&&D.seen===D.shoe.length){
+      stage.querySelector(".idle")?.remove();
+      const c=cardEl(D.held,true); c.classList.add("held-card"); stage.appendChild(c);
+    }
     renderStats();
     resetQuizHandler();
   };
