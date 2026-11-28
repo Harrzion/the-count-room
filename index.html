@@ -2770,13 +2770,13 @@ const INFO={
   drpace:["Pace","Timed flashes cards at the speed you set. Your pace shows the next cards when you tap the cards or press Space, and times the whole run. Your best time with a correct count is kept for each system, deck count and cards per flash."],
   drlive:["Live count","Shows the correct running count while you drill."],
   drun:["Run the Deck","Cards flash at your speed. Keep the count and enter it at the end."],
-  dbs:["Basic Strategy","A hand against a dealer upcard. Pick the book play for the table rules you have set. No count involved, this is the base every index play is built on."],
+  dbs:["Basic Strategy","A hand against a dealer upcard. Pick the book play for the table rules you have set. No count involved, this is the base every index play is built on. On a keyboard, H, S, D, P and R answer."],
   dbsmix:["Hands","Drill every hand type, or focus on hard totals, soft totals or pairs. Tough spots are the close calls players miss most. Your mistakes replays the basic strategy hands you got wrong at the table."],
   ddevset:["Index set","Illustrious 18 are the most valuable count based plays. Fab 4 are the four surrender plays, used where late surrender is offered."],
   dest:["Deck Estimation","Guess how many decks are in the discard tray, within half a deck."],
   dtc:["True Count","Given a running count and decks left, enter the whole number true count."],
-  ddev:["Deviations","A hand and a true count. Pick the correct play."],
-  dbet:["Bet Sizing","A running count and the decks left in a 6 deck Hi-Lo shoe. Work out the true count and pick the bet your spread calls for, the same ramp the table grades you on. The ramp moves up at each whole true count."],
+  ddev:["Deviations","A hand and a true count. Pick the correct play. On a keyboard, the left and right arrows answer."],
+  dbet:["Bet Sizing","A running count and the decks left in a 6 deck Hi-Lo shoe. Work out the true count and pick the bet your spread calls for, the same ramp the table grades you on. The ramp moves up at each whole true count. On a keyboard, the number keys pick the bets in order."],
   dbetshow:["Decks left","Show the decks left as a number, or show only the discard tray so you estimate the decks played first, the way you would at a real table."],
   mathfreq:["Quiz frequency","How often pit questions appear."],
   mathdiff:["Quiz difficulty","How hard the pit questions are."],
@@ -4059,6 +4059,26 @@ function newBetQ(){
 }
 el("betNew").onclick=newBetQ;
 el("betShow").onchange=newBetQ;
+
+// Answer keys for the multiple choice drills: H S D P R for basic strategy,
+// left and right arrows for deviations, number keys for bet sizing.
+document.addEventListener("keydown",e=>{
+  if(!el("drill").classList.contains("on")||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+  const dm=document.querySelector(".dm.on");
+  if(!dm) return;
+  let b=null;
+  if(dm.id==="dmBs"){
+    const cls={h:"a-hit",s:"a-stand",d:"a-double",p:"a-split",r:"a-surr"}[e.key.toLowerCase()];
+    if(cls) b=el("bsOpts").querySelector("."+cls);
+  }else if(dm.id==="dmDev"){
+    const i={ArrowLeft:0,ArrowRight:1}[e.key];
+    if(i!==undefined) b=el("devOpts").children[i];
+  }else if(dm.id==="dmBet"){
+    if(/^[1-9]$/.test(e.key)) b=el("betOpts").children[+e.key-1];
+  }
+  if(b){ e.preventDefault(); b.click(); }
+});
 
 
 /* ================= v3: settings + info ================= */
