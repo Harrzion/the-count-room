@@ -510,6 +510,14 @@ td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
 .dev-opts .act.pick-ok{box-shadow:0 0 0 2px var(--good),0 0 18px #3fa46a66}
 .dev-opts .act.pick-bad{box-shadow:0 0 0 2px var(--bad);opacity:.75}
 .bet-drill{display:flex;gap:38px;align-items:center;justify-content:center;flex-wrap:wrap;padding:22px 16px}
+.bet-left{white-space:nowrap}
+.bet-left i{font-style:normal}
+@media (max-width:600px){
+  #betOpts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  #betOpts .act{white-space:nowrap;padding-left:6px;padding-right:6px}
+  .bet-left{display:block}
+  .bet-left i{display:none}
+}
 .dev-opts .act small.bet-amt{display:block;font-size:10.5px;font-weight:400;opacity:.7;letter-spacing:.04em;margin-top:2px}
 .tray-visual{width:150px;height:190px;border-radius:10px;background:linear-gradient(180deg,#2a1c11,#170f08);border:1px solid #c9a24b55;box-shadow:inset 0 4px 14px #000c,0 8px 20px #0009;display:flex;align-items:flex-end;justify-content:center;padding:10px;flex:none}
 .tray-stack{width:104px;border-radius:3px 3px 0 0;background:repeating-linear-gradient(180deg,#f6f2e8 0 1.6px,#cfc8b6 1.6px 3.2px);box-shadow:0 -2px 6px #0007;transform:skewX(-1.5deg);transition:height .3s ease}
@@ -4030,7 +4038,7 @@ function newBetQ(){
   BETQ.cur={rc,left,tc,units,done:false};
   el("betTray").style.display=tray?"":"none";
   el("betStack").style.height=((shoe-left)*52*0.42).toFixed(0)+"px";
-  const where=tray?"":` &nbsp;·&nbsp; <span style="white-space:nowrap">${left} deck${left===1?"":"s"} left</span>`;
+  const where=tray?"":`<span class="bet-left"><i>&nbsp; · &nbsp;</i>${left} deck${left===1?"":"s"} left</span>`;
   el("betQ").innerHTML=`RC ${rc>0?"+":""}${rc}${where}<small>Hi-Lo${tray?" · 6 deck shoe · decks left from the tray":""} · 1 unit is ${money(S.cfg.unit)} · what does your spread bet?</small>`;
   el("betFb").textContent=""; el("betFb").className="drill-fb";
   const R=(S.cfg.customRamp&&S.cfg.ramp)?S.cfg.ramp:[1,2,4,8,10,12];
