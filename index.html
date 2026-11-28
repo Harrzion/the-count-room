@@ -3060,6 +3060,12 @@ function playBalladBar(barIdx,when){
     const tone=B.chord[[0,1,2,1,0][i]];
     pluck(tone,when+e*E8,0.7,chorus?0.028:0.022,"sine",2400,0.65);
   });
+  if(section===1||section===3){
+    const cf=[329.63,261.63,329.63,293.66][barIdx%4], cg=section===1?0.034:0.022;
+    pluck(cf,when,4*E8*0.95,cg,"triangle",1400,0.6);
+    pluck(cf*(barIdx%4===3?1.122:0.891),when+4*E8,2*E8*0.9,cg*0.8,"triangle",1400,0.6);
+  }
+  if(chorus){ brush(when+2*E8,0.008,0.22); brush(when+4*E8,0.007,0.22); }
   const lo=(barIdx%4)*6, hi=lo+6;
   if(section===0){
     BALLAD_MELODY.filter(n=>n.t>=lo&&n.t<hi).forEach(n=>{
@@ -3388,9 +3394,24 @@ function playSpaceBar(idx,when){
     i++;
   }
   if(loud){
-    const m=[659.25,587.33,523.25,493.88][idx%4];
+    const m=(idx%16<12?[659.25,587.33,523.25,493.88]:[880,783.99,698.46,659.25])[idx%4];
     organTone(m,when,SPACE_BAR*0.9,0.026,0.85);
+  }else if(idx%8>=4){
+    [[0.5,3],[0.875,2]].forEach(([t,k])=>pluck(B.c[k]*2,when+t*SPACE_BAR,1.4,0.012,"sine",6000,0.9));
   }
+  if(idx%16===7) swell(when,SPACE_BAR,0.018,true);
+  if(idx%16===15) swell(when,SPACE_BAR,0.012,false);
+}
+// Filtered noise that rises (or falls) across one bar to mark a section change.
+function swell(when,dur,g,up){
+  const s=AU.ctx.createBufferSource();s.buffer=noiseBuf(dur+0.1);
+  const f=AU.ctx.createBiquadFilter();f.type="bandpass";f.Q.value=2.5;
+  f.frequency.setValueAtTime(up?400:3200,when);f.frequency.exponentialRampToValueAtTime(up?3200:400,when+dur);
+  const gn=AU.ctx.createGain();gn.gain.value=0;
+  gn.gain.setValueAtTime(0.0001,when);gn.gain.linearRampToValueAtTime(g,when+dur*(up?0.9:0.3));gn.gain.linearRampToValueAtTime(0.0001,when+dur);
+  s.connect(f);f.connect(gn);gn.connect(AU.musG);
+  if(AU.echoIn){const e=AU.ctx.createGain();e.gain.value=0.3;gn.connect(e);e.connect(AU.echoIn);}
+  s.start(when);s.stop(when+dur+0.05);
 }
 
 /* casino jazz: swung piano trio, walking bass, ii V I changes */
