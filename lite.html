@@ -1087,6 +1087,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
           <label class="set" data-info="fab4">Fab 4 surrenders
             <span class="switch"><input type="checkbox" id="setFab4"><i></i></span>
           </label>
+          <label class="set" data-info="autocheck">Count checks
+            <select id="setAutoCheck"><option value="off" selected>Off</option><option value="shoe">End of shoe</option><option value="five">Every 5 hands</option><option value="random">Random</option></select>
+          </label>
         </div>
       </div>
 <div class="rail-card" id="rc-rules">
@@ -1609,7 +1612,7 @@ function insuranceBook(o){ return (o.dev && o.sysHiLo && o.tc!==null && o.tc>=3)
 /* ================= app state ================= */
 const S = {
   cfg:{decks:6, others:0, s17:false, das:true, sur:false, speed:420, system:"Hi-Lo", dev:false, pen:0.75, unit:25, gradeBet:false,
-       leaks:false, hardMode:false, pressure:false, mathDiff:"easy", chatter:false, sfx:true, music:true, musicStyle:'ballad', autofit:true, mathFreq:'normal', showTotals:true, side:{pp:0,t3:0,ll:0,rm:0,lk:0,bu:0,md:0}, felt:true, sideOn:true, rampHud:true, clock:false, clockSec:3, fab4:false, customRamp:false, ramp:[1,2,4,8,10,12], spark:true},
+       leaks:false, hardMode:false, pressure:false, mathDiff:"easy", chatter:false, sfx:true, music:true, musicStyle:'ballad', autofit:true, mathFreq:'normal', showTotals:true, side:{pp:0,t3:0,ll:0,rm:0,lk:0,bu:0,md:0}, felt:true, sideOn:true, rampHud:true, clock:false, clockSec:3, fab4:false, autoCheck:'off', customRamp:false, ramp:[1,2,4,8,10,12], spark:true},
   live:{decks:6, s17:false, das:true, sur:false, system:"Hi-Lo"}, // rules locked to current shoe
   shoe:[], pos:0, cut:0, rc:0, needShuffle:false,
   bankroll:1000, bet:0, lastBet:25, insured:false,
@@ -2354,6 +2357,7 @@ async function settle(bankStart,dealerBJ,rid){
   renderSpark();
   S.stats.rounds++;
   S.stats.net+=S.bankroll-bankStart;
+  const shoeEnded=S.pos>=S.cut&&!S.needShuffle;
   if(S.pos>=S.cut){ S.needShuffle=true; toast("Cut card out. Shuffle after this round","",2600); }
   render();
   const userWon=S.seats[S.userIdx].hands.some(h=>h.result&&(h.result.includes(">WIN<")||h.result.includes("BJ 3:2")));
@@ -2367,6 +2371,7 @@ async function settle(bankStart,dealerBJ,rid){
   S.bet=Math.min(S.bet,Math.floor(S.bankroll/5)*5);
   if(S.bankroll<5){ S.bankroll=1000; toast("Bankroll refilled to $1,000","",2400); }
   trayBetting();
+  maybeAutoCheck(shoeEnded);
 }
 
 function abandonRound(){
@@ -2507,6 +2512,7 @@ const INFO={
   showtotals:["Show hand totals","Shows or hides the totals under every hand."],
   shotclock:["Shot clock","A timer on every decision. Run out of time and it counts as a mistake, then the book play is made for you."],
   clocktime:["Clock time","How long you get per decision."],
+  autocheck:["Count checks","Stops play and asks for the running count. End of shoe checks when the cut card comes out, Every 5 hands checks on a fixed beat, Random checks about one hand in five so you never know when it is coming. Results add to Count checks in the session panel."],
   fab4:["Fab 4 surrenders","The four surrender index plays for the Hi-Lo count. Surrender 15 vs 10 at TC 0 or higher, 15 vs 9 at +2, 15 vs A at +1, and 14 vs 10 at +3. Below those counts, play on. Needs late surrender and Hi-Lo."],
   customramp:["Custom ramp","Set your own units for each true count. Bet grading and the profit tab both use your numbers, so edit the ramp here and watch the hourly rate move."],
   pkelly:["Find best ramp","Type the risk of ruin you can accept, and this finds the ramp with the highest hourly rate that stays at or under it, for this bankroll, unit, and game. Bets are sized in proportion to your edge at each count, then fine tuned in whole units. With play every hand, the minimum bets at bad counts drag the numbers. Wong out or backcount and the same search gets much better."],
@@ -3749,6 +3755,16 @@ function resolveBuster(){
 el("setTotals").onchange=e=>{S.cfg.showTotals=e.target.checked; render();};
 el("setClock").onchange=e=>{S.cfg.clock=e.target.checked;};
 el("setClockSec").onchange=e=>{S.cfg.clockSec=+e.target.value;};
+el("setAutoCheck").onchange=e=>{S.cfg.autoCheck=e.target.value;};
+function maybeAutoCheck(shoeEnded){
+  const m=S.cfg.autoCheck;
+  const due=(m==="shoe"&&shoeEnded)||(m==="five"&&S.stats.rounds%5===0)||(m==="random"&&Math.random()<0.2);
+  if(!due) return;
+  setTimeout(()=>{
+    if(S.phase!=="betting"||document.querySelector(".modal-back.show")||!el("play").classList.contains("on")) return;
+    el("quizBtn").click();
+  },S.cfg.speed+700);
+}
 el("setFab4").onchange=e=>{
   S.cfg.fab4=e.target.checked;
   if(S.cfg.fab4&&(!S.cfg.sur||S.cfg.system!=="Hi-Lo")) toast("Fab 4 needs late surrender on and the Hi-Lo count","",3200);
