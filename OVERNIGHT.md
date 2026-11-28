@@ -38,9 +38,10 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 
 ## Next up
 - Music: dreamy waltz is the only style without an arrangement pass; it uses voices Harrison designed, so it was left alone. A headless offline render check (OfflineAudioContext per style, RMS, peak, max sample step) is the quick way to verify any music change.
-- Feature ideas: Basic Strategy drill could weight toward hands in the Mistakes list; deck estimation drill could reuse the table discard rack look; side bet chips could get the same pay and sweep treatment as the main bet.
+- Feature ideas: deck estimation drill could reuse the table discard rack look; Last Shoe could keep a few past shoes to compare; a self paced mode for the True Count drill.
 
 ## Needs Harrison's decision
+- Side bet circles use emoji icons, which look less premium than the rest of the table. Replacing them with drawn icons changes their look, so it was left alone.
 - Session persistence means a reload no longer resets the bankroll and stats. Reset in the Session card clears it. Say if a reload should start clean instead.
 - The hole card flip, chip stack, discard rack and result glow also run on lite. They are CSS only and light, so they were kept there; strip them in make-lite.py if lite should stay plainer.
 - Work brief says lite has no music; lite currently keeps music and sound effects (an earlier commit chose that). Left as is.
