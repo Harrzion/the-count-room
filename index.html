@@ -1393,7 +1393,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       <div class="drill-controls">
         <button class="act primary" id="bsNew">New hand</button>
         <div class="dc" data-info="dbsmix">Hands
-          <select id="bsMix"><option value="all" selected>All</option><option value="hard">Hard totals</option><option value="soft">Soft totals</option><option value="pair">Pairs</option></select>
+          <select id="bsMix"><option value="all" selected>All</option><option value="hard">Hard totals</option><option value="soft">Soft totals</option><option value="pair">Pairs</option><option value="tough">Tough spots</option><option value="miss">Your mistakes</option></select>
         </div>
         <div class="drill-score" id="bsScore">0 / 0</div>
       </div>
@@ -3828,23 +3828,35 @@ function bsCard(r){
 function bsRank(v){ return v===10?["10","J","Q","K"][Math.floor(Math.random()*4)]:v===11?"A":String(v); }
 function newBsQ(){
   const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-  let mix=el("bsMix").value;
+  let mix=el("bsMix").value, note="";
+  let scn=null;
+  if(mix==="miss"){
+    const pool=S.mistakes.filter(m=>m.scn&&m.scn.k!=="ins"&&m.tag==="basic strategy");
+    if(pool.length) scn=pool[Math.floor(Math.random()*pool.length)].scn;
+    else{ note="No mistakes logged yet, random hand · "; mix="all"; }
+  }else if(mix==="tough"){
+    const pool=Math.random()<0.5?HARD_SCN:NEAR_SCN;
+    scn=pool[Math.floor(Math.random()*pool.length)];
+  }
   if(mix==="all"){ const x=Math.random(); mix=x<0.5?"hard":x<0.75?"soft":"pair"; }
-  let cards;
-  if(mix==="pair"){ const v=R(2,11); const r=bsRank(v); cards=[bsCard(r),bsCard(v===10?bsRank(10):r)]; }
+  let cards, up=null;
+  const fromRank=r=>bsCard(r==="10"?bsRank(10):r);
+  if(scn){ const rig=buildRig(scn); cards=[fromRank(rig.p1),fromRank(rig.p2)]; up=scn.up; }
+  else if(mix==="pair"){ const v=R(2,11); const r=bsRank(v); cards=[bsCard(r),bsCard(v===10?bsRank(10):r)]; }
   else if(mix==="soft") cards=[bsCard("A"),bsCard(String(R(2,9)))];
   else{
     let a,b; do{ a=R(2,10); b=R(2,10); }while(a===b||a+b<8||a+b>17);
     cards=[bsCard(bsRank(a)),bsCard(bsRank(b))];
   }
-  const up=R(2,11), upCard=bsCard(bsRank(up));
+  if(up===null) up=R(2,11);
+  const upCard=bsCard(bsRank(up));
   const o={s17:S.cfg.s17,das:S.cfg.das,canDouble:true,canSplit:true,canSurrender:S.cfg.sur,firstTwo:true,tc:null,dev:false,sysHiLo:false,fab4:false};
   BSQ.cur={cards,up,rec:bookMove(cards,up,o),done:false};
   const dz=el("bsDealer"), yz=el("bsYou");
   dz.innerHTML=""; yz.innerHTML="";
   dz.appendChild(cardEl(upCard));
   cards.forEach(c=>yz.appendChild(cardEl(c)));
-  el("bsQ").innerHTML=`${describe(cards,up)}<small>${S.cfg.decks} deck${S.cfg.decks>1?"s":""} · dealer ${S.cfg.s17?"stands":"hits"} on soft 17 · ${S.cfg.das?"double after split":"no double after split"}${S.cfg.sur?" · surrender":""}</small>`;
+  el("bsQ").innerHTML=`${describe(cards,up)}<small>${note}${S.cfg.decks} deck${S.cfg.decks>1?"s":""} · dealer ${S.cfg.s17?"stands":"hits"} on soft 17 · ${S.cfg.das?"double after split":"no double after split"}${S.cfg.sur?" · surrender":""}</small>`;
   el("bsFb").textContent=""; el("bsFb").className="drill-fb";
   const acts=["hit","stand","double"];
   if(pairRank(cards)!==null) acts.push("split");
