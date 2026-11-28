@@ -464,6 +464,9 @@ td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
 .miss b{color:var(--cream);font-family:var(--mono)}
 .miss .tag{color:var(--brass);font-size:10.5px;letter-spacing:.06em}
 .miss-empty{font-size:12px;color:#8b8f98;font-style:italic}
+.shoe-pager{float:right;display:flex;gap:4px}
+.shoe-pager .mini{min-width:30px;font-size:14px;line-height:1;padding:4px 8px}
+.shoe-pager .mini:disabled{opacity:.3;cursor:default}
 .recap-chart{background:#0d0f12;border:1px solid #ffffff10;border-radius:9px;padding:6px;margin-bottom:6px}
 .recap-chart svg{display:block;width:100%;height:84px}
 .recap-key{display:flex;gap:14px;font-size:10.5px;color:#8b8f98;letter-spacing:.04em;margin-bottom:4px}
@@ -1324,7 +1327,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       </div>
 
       <div class="rail-card" id="rc-shoe">
-        <h3 data-info="shoerecap">Last Shoe</h3>
+        <h3><span data-info="shoerecap" id="shoeTitle">Last Shoe</span> <span class="shoe-pager" id="shoePager" style="display:none"><button class="mini" id="shoeOlder" aria-label="Earlier shoe">‹</button><button class="mini" id="shoeNewer" aria-label="Later shoe">›</button></span></h3>
         <div id="shoeRecap"><div class="miss-empty">After each shuffle, your bets are shown against the count.</div></div>
       </div>
 
@@ -1776,7 +1779,7 @@ const S = {
   seats:[], userIdx:0, actSeat:-1, actHand:-1,
   peek:false, activeChip:25,
   stats:{rounds:0, dec:0, decOK:0, net:0, quiz:0, quizOK:0, tcq:0, tcqOK:0, betN:0, betOK:0, streak:0, bestStreak:0, ev:0, sideNet:0},
-  mistakes:[], spark:[],
+  mistakes:[], spark:[], shoes:[], shoeView:0,
   resolver:null
 };
 
@@ -1790,7 +1793,9 @@ function rampUnits(tc){
 function newShoe(){
   const c=S.cfg;
   if(S.shoeLog&&S.shoeLog.length>=3){
-    S.lastShoe={log:S.shoeLog,system:S.live.system,bal:SYSTEMS[S.live.system].bal};
+    S.shoes.unshift({log:S.shoeLog,system:S.live.system,bal:SYSTEMS[S.live.system].bal});
+    S.shoes.length=Math.min(S.shoes.length,5);
+    S.shoeView=0;
     if(typeof renderShoeRecap==="function") renderShoeRecap();
   }
   S.shoeLog=[];
@@ -2238,7 +2243,12 @@ function renderSpark(){
 function renderShoeRecap(){
   const box=el("shoeRecap");
   if(!box) return;
-  const L=S.lastShoe;
+  const L=S.shoes[S.shoeView];
+  const many=S.shoes.length>1;
+  el("shoePager").style.display=many?"":"none";
+  el("shoeTitle").textContent=!L||S.shoeView===0?"Last Shoe":S.shoeView===1?"Shoe Before":S.shoeView+" Shoes Back";
+  el("shoeOlder").disabled=S.shoeView>=S.shoes.length-1;
+  el("shoeNewer").disabled=S.shoeView===0;
   if(!L){ box.innerHTML=`<div class="miss-empty">After each shuffle, your bets are shown against the count.</div>`; return; }
   const n=L.log.length, W=260, H=84, pad=4;
   const maxU=Math.max(...L.log.map(p=>p.u),1);
@@ -2265,6 +2275,8 @@ function renderShoeRecap(){
     `<div class="kv"><span>Spread you used</span><b>${(hi/Math.max(lo,0.01)).toFixed(1)} to 1</b></div>`+
     `<div class="kv"><span>Peak ${cName}</span><b>${peak>0?"+":""}${L.bal?peak.toFixed(1):peak}</b></div>`;
 }
+el("shoeOlder").onclick=()=>{ if(S.shoeView<S.shoes.length-1){ S.shoeView++; renderShoeRecap(); } };
+el("shoeNewer").onclick=()=>{ if(S.shoeView>0){ S.shoeView--; renderShoeRecap(); } };
 function renderMistakes(){
   const box=el("missList");
   if(!S.mistakes.length){ box.innerHTML=`<div class="miss-empty">Clean sheet so far.</div>`; return; }
@@ -2796,7 +2808,7 @@ const INFO={
   fab4:["Fab 4 surrenders","The four surrender index plays for the Hi-Lo count. Surrender 15 vs 10 at TC 0 or higher, 15 vs 9 at +2, 15 vs A at +1, and 14 vs 10 at +3. Below those counts, play on. Needs late surrender and Hi-Lo."],
   customramp:["Custom ramp","Set your own units for each true count. Bet grading and the profit tab both use your numbers, so edit the ramp here and watch the hourly rate move."],
   pkelly:["Find best ramp","Type the risk of ruin you can accept, and this finds the ramp with the highest hourly rate that stays at or under it, for this bankroll, unit, and game. Bets are sized in proportion to your edge at each count, then fine tuned in whole units. With play every hand, the minimum bets at bad counts drag the numbers. Wong out or backcount and the same search gets much better."],
-  shoerecap:["Last shoe","Your bet on each hand of the last shoe, in units, against the count at the moment you bet. High and low counts are the top and bottom third of the hands you played. A counter bets small when the count is low and spreads up as it rises. It appears only after the shuffle, so it never gives away the live count."],
+  shoerecap:["Last shoe","Your bet on each hand of the last shoe, in units, against the count at the moment you bet. High and low counts are the top and bottom third of the hands you played. A counter bets small when the count is low and spreads up as it rises. It appears only after the shuffle, so it never gives away the live count. The arrows step back through your last five shoes."],
   sparkline:["Session graph","Your bankroll after each hand. Red dots mark hands with a mistake."],
   showfelt:["Show table felt","Shows or hides the green table under the game."],
   sidebeton:["Side Bets","Shows or hides the side bet spots under the table. When off, no side money is wagered."],
@@ -4067,7 +4079,7 @@ el("resetBtn").onclick=()=>{
   S.bankroll=1000; S.bet=0; S.lastBet=25;
   S.dealer=[]; S.seats.forEach(st=>st.hands=[]);
   newShoe();
-  S.lastShoe=null; renderShoeRecap();
+  S.shoes=[]; S.shoeView=0; renderShoeRecap();
   toast("Session reset. Fresh shoe, $1,000 bankroll","",2600);
   render(); trayBetting(); saveSession();
 };
@@ -4629,7 +4641,7 @@ document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList
 // Bankroll, session stats, mistakes and the bankroll graph survive a reload. The shoe always starts fresh.
 const SESSION_KEY="countroom.session."+(/lite\.html$/.test(location.pathname)?"lite":"full");
 function saveSession(){
-  try{ localStorage.setItem(SESSION_KEY,JSON.stringify({v:1,bankroll:S.bankroll,stats:S.stats,mistakes:S.mistakes,spark:S.spark.slice(-200)})); }catch(e){}
+  try{ localStorage.setItem(SESSION_KEY,JSON.stringify({v:1,bankroll:S.bankroll,stats:S.stats,mistakes:S.mistakes,spark:S.spark.slice(-200),shoes:S.shoes})); }catch(e){}
 }
 addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&S.phase==="betting") saveSession(); });
 addEventListener("pagehide",()=>{ if(S.phase==="betting") saveSession(); });
@@ -4642,6 +4654,8 @@ function restoreSession(){
   if(Array.isArray(o.mistakes)) S.mistakes=o.mistakes.filter(m=>m&&typeof m==="object").slice(0,40);
   if(Array.isArray(o.spark)&&o.spark.length) S.spark=o.spark.filter(s=>s&&typeof s.b==="number");
   if(!S.spark.length) S.spark=[{b:S.bankroll,m:false}];
+  if(Array.isArray(o.shoes)) S.shoes=o.shoes.filter(x=>x&&Array.isArray(x.log)&&x.log.length&&SYSTEMS[x.system]).slice(0,5);
+  renderShoeRecap();
   renderMistakes(); renderSpark(); render();
 }
 /* ================= init ================= */
