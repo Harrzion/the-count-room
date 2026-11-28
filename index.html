@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>if(!location.search.includes('full')&&Math.min(screen.width,screen.height)<768)location.replace('lite.html');</script>
 <meta property="og:title" content="Count Room">
 <meta property="og:description" content="Blackjack card counting trainer">
 <meta property="og:image" content="icon-512.png">
@@ -2256,9 +2257,10 @@ async function settle(bankStart,dealerBJ,rid){
   for(const seat of S.seats){
     for(const h of seat.hands){
       let res,delta=0;
+      const pBJ=h.bj||(h.cards.length===2&&!h.fromSplit&&isBJ(h.cards));
       if(h.surr){ res="surr"; delta=0.5*h.bet; }
-      else if(dBJ){ res=h.bj?"push":"lose"; delta=h.bj?h.bet:0; }
-      else if(h.bj){ res="bj"; delta=2.5*h.bet; }
+      else if(dBJ){ res=pBJ?"push":"lose"; delta=pBJ?h.bet:0; }
+      else if(pBJ){ res="bj"; delta=2.5*h.bet; }
       else if(h.busted){ res="lose"; }
       else if(dv>21||handVal(h.cards).total>dv){ res="win"; delta=2*h.bet; }
       else if(handVal(h.cards).total===dv){ res="push"; delta=h.bet; }
