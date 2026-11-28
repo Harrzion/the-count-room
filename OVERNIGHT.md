@@ -16,15 +16,20 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Feature: Count checks setting (Training card): Off, End of shoe, Every 5 hands, Random. Auto-opens the existing count check between hands.
 
 - Feature: Decks left readout switch (Training card). Off hides the exact decks figure under the shoe and the card count in the header so deck estimation is practiced at the table.
+- Feature: settings are remembered between visits (localStorage, separate for full and lite), including the custom bet ramp. A Defaults button on the Sound & Display card clears them.
+- Graphics: the dealer hole card now turns over with a real half turn, showing its back until edge on.
+- Graphics: chip stack in your betting spot, one column per denomination, new chips drop in.
+- Phone: Surrender button is hidden when the table has no surrender, so the action tray is one row and covers less of the table.
+- Feature: discard rack on the table (top left) that fills as the shoe is dealt, for judging decks remaining by eye. Pairs with the Decks left readout switch.
+- Feature: True count in checks (Training card, on by default). Balanced systems get a second question after the running count; within half a point is correct. Separate True count checks tally in Session.
 
 ## In progress
 - Nothing half-finished.
 
 ## Next up
-- Graphics: chip stacks on the bet spot, smoother card flip (3D rotateY), win/lose result transitions.
+- Graphics: win/lose result transitions; chips paid out or collected from the betting spot.
 - Music: arrangement pass per style (variation every 8 bars, fills), check loop seams.
-- Feature ideas: discard tray visual next to the shoe (pairs with the Decks left readout switch); true count step in Count checks for balanced systems; remember settings between visits (localStorage).
-- Phone at 375x667: action tray covers the lower part of the player hand while acting; consider a slimmer tray.
+- Feature ideas: deck estimation drill (show a discard rack, ask decks left); remember session stats between visits.
 
 ## Needs Harrison's decision
 - Work brief says lite has no music; lite currently keeps music and sound effects (an earlier commit chose that). Left as is.
