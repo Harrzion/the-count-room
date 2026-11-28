@@ -1618,9 +1618,24 @@ function newShoe(){
   el("sysTag").textContent=c.system;
 }
 function draw(visible=true){
+  if(S.pos>=S.shoe.length) reshuffleDiscards();
   const c=S.shoe[S.pos++];
   if(visible) countCard(c);
   return c;
+}
+// Only reachable with few decks, deep penetration and a full table: the shoe empties
+// mid-round, so the discards (everything not on the felt) are shuffled into a new pack
+// and the count restarts from the top, the way a dealer would handle it.
+function reshuffleDiscards(){
+  const onTable=[...S.dealer,...S.seats.flatMap(s=>s.hands.flatMap(h=>h.cards))];
+  const pack=buildShoe(S.live.decks);
+  for(const c of onTable){ const i=pack.findIndex(x=>x.r===c.r&&x.s===c.s); if(i>=0) pack.splice(i,1); }
+  S.shoe=pack; S.pos=0; S.cut=pack.length;
+  const sys=SYSTEMS[S.live.system];
+  S.rc=sys.bal?0:sys.irc(S.live.decks);
+  if(S.dealer.length>1&&S.holeHidden) S.rc-=sys.vals[S.dealer[1].r];
+  S.needShuffle=true;
+  toast("Shoe ran out. Discards shuffled in, count restarts","",2600);
 }
 function countCard(c){ S.rc += SYSTEMS[S.live.system].vals[c.r]; }
 function decksLeft(){ return Math.max((S.shoe.length-S.pos)/52, 0.25); }
