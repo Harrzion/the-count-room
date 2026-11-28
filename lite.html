@@ -2844,7 +2844,7 @@ const INFO={
   dbet:["Bet Sizing","A running count and the decks left in a 6 deck Hi-Lo shoe. Work out the true count and pick the bet your spread calls for, the same ramp the table grades you on. The ramp moves up at each whole true count. On a keyboard, the number keys pick the bets in order."],
   dtab:["Table Flash","A finished round at a full table flashes for a moment, every card face up. Count all of it as one group and enter the total for those cards, starting from 0. Pairing a high card with a low card so they cancel is the fastest way through a crowded table."],
   dtabseats:["Players","How many player hands are on the table, besides the dealer."],
-  dtabshow:["Show for","How long the table stays face up before the cards turn over. Until I answer leaves them up and times you instead."],
+  dtabshow:["Show for","How long the table stays face up before the cards turn over. Until I answer leaves them up and times you instead, keeping your best time with a correct count for each system and number of players."],
   dbetshow:["Decks left","Show the decks left as a number, or show only the discard tray so you estimate the decks played first, the way you would at a real table."],
   mathfreq:["Quiz frequency","How often pit questions appear."],
   mathdiff:["Quiz difficulty","How hard the pit questions are."],
@@ -4158,7 +4158,8 @@ function newTabQ(){
   const ans=all.reduce((t,c)=>t+sys.vals[c.r],0);
   TABQ.cur={ans,cards:all.length,done:false,t0:performance.now(),show,dealer,hands};
   drawTab(TABQ.cur,true);
-  el("tabQ").innerHTML=`${all.length} cards on the felt<small>${el("tabSystem").value} · count only these cards, starting from 0 · press Enter</small>`;
+  const prevBest=show?null:bestTimes()["tab|"+el("tabSystem").value+"|"+seats];
+  el("tabQ").innerHTML=`${all.length} cards on the felt<small>${el("tabSystem").value} · count only these cards, starting from 0 · press Enter${prevBest?" · best "+prevBest.toFixed(1)+"s":""}</small>`;
   el("tabFb").textContent=""; el("tabFb").className="drill-fb";
   const inp=el("tabInput"); inp.disabled=false; inp.value=""; el("tabGo").disabled=false;
   if(!matchMedia("(pointer:coarse)").matches) inp.focus({preventScroll:true});
@@ -4195,7 +4196,17 @@ el("tabGo").onclick=()=>{
   TABQ.n++; if(ok){TABQ.ok++; sfxTick();} else sfxWrong();
   el("tabScore").textContent=`${TABQ.ok} / ${TABQ.n}`;
   const fb=el("tabFb"); fb.className="drill-fb "+(ok?"good":"bad");
-  fb.textContent=(ok?"✓ ":"✗ ")+"The table counts "+(cur.ans>0?"+":"")+cur.ans+(cur.show?"":" · "+secs.toFixed(1)+"s");
+  let timeNote="";
+  if(!cur.show){
+    // Best time with a correct count, per system and number of players.
+    const key="tab|"+el("tabSystem").value+"|"+el("tabSeats").value, best=bestTimes(), prev=best[key];
+    if(ok&&(!prev||secs<prev)){
+      best[key]=Math.round(secs*10)/10;
+      try{ localStorage.setItem(BEST_KEY,JSON.stringify(best)); }catch(e){}
+      timeNote=" · "+secs.toFixed(1)+"s, "+(prev?"a new best (was "+prev.toFixed(1)+"s)":"your first best time");
+    }else timeNote=" · "+secs.toFixed(1)+"s"+(prev?", best "+prev.toFixed(1)+"s":"");
+  }
+  fb.textContent=(ok?"✓ ":"✗ ")+"The table counts "+(cur.ans>0?"+":"")+cur.ans+timeNote;
   el("tabInput").disabled=true; el("tabGo").disabled=true;
   if(cur.show) drawTab(cur,false);
   setTimeout(()=>{ if(TABQ.cur===cur) newTabQ(); },ok?1600:3200);
