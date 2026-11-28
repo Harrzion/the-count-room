@@ -1812,7 +1812,10 @@ function animateDeals(){
   });
   if(dealt) sfxDeal();
 }
-function money(n){ return (n<0?"-$":"$")+Math.abs(n).toLocaleString(); }
+function money(n){
+  const a=Math.abs(n), cents=Math.round(a*100)%100!==0;
+  return (n<0?"-$":"$")+a.toLocaleString(undefined,cents?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0});
+}
 let toastT=null;
 function toast(msg, kind="", ms=2600){
   const t=el("toast");
@@ -2500,6 +2503,7 @@ async function settle(bankStart,dealerBJ,rid){
   S.bet=Math.min(S.bet,Math.floor(S.bankroll/5)*5);
   if(S.bankroll<5){ S.bankroll=1000; toast("Bankroll refilled to $1,000","",2400); }
   trayBetting();
+  saveSession();
   maybeAutoCheck(shoeEnded);
 }
 
@@ -2666,7 +2670,7 @@ const INFO={
   discards:["Discard rack","Cards already played this shoe. At a real table you judge the decks remaining by eye from the discard rack or the shoe. Turn off the Decks left readout to practice that."],
   tcstep:["True count in checks","With a balanced count (Hi-Lo, Hi-Opt I, Hi-Opt II, Omega II, Zen), every table count check asks a second question after the running count: the true count. Divide the running count by your own estimate of the decks left. Answers within half a point count as correct."],
   sttcq:["True count checks","Correct true count answers out of true count questions asked this session. An answer within half a point of the exact true count counts as correct."],
-  resetbtn:["Reset session","Resets stats, mistakes, and bankroll. Works between hands only."],
+  resetbtn:["Reset session","Resets stats, mistakes, and bankroll. Works between hands only. Your session is kept between visits until you reset it."],
   hudedit:["Edit layout","Move the panels up and down. Order resets on reload."],
   showtotals:["Show hand totals","Shows or hides the totals under every hand."],
   shotclock:["Shot clock","A timer on every decision. Run out of time and it counts as a mistake, then the book play is made for you."],
@@ -3776,7 +3780,7 @@ el("resetBtn").onclick=()=>{
   S.dealer=[]; S.seats.forEach(st=>st.hands=[]);
   newShoe();
   toast("Session reset. Fresh shoe, $1,000 bankroll","",2600);
-  render(); trayBetting();
+  render(); trayBetting(); saveSession();
 };
 
 /* ================= auto-fit ================= */
@@ -4332,6 +4336,25 @@ el("prefsReset").onclick=()=>{
 document.addEventListener("change",e=>{ if(e.target.id&&/^(set|pSet)/.test(e.target.id)) savePrefs(); });
 document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("rampIn")) savePrefs(); });
 
+/* ================= saved session ================= */
+// Bankroll, session stats, mistakes and the bankroll graph survive a reload. The shoe always starts fresh.
+const SESSION_KEY="countroom.session."+(/lite\.html$/.test(location.pathname)?"lite":"full");
+function saveSession(){
+  try{ localStorage.setItem(SESSION_KEY,JSON.stringify({v:1,bankroll:S.bankroll,stats:S.stats,mistakes:S.mistakes,spark:S.spark.slice(-200)})); }catch(e){}
+}
+addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&S.phase==="betting") saveSession(); });
+addEventListener("pagehide",()=>{ if(S.phase==="betting") saveSession(); });
+function restoreSession(){
+  let o=null;
+  try{ o=JSON.parse(localStorage.getItem(SESSION_KEY)||"null"); }catch(e){}
+  if(!o||o.v!==1||!(o.bankroll>=5)) return;
+  S.bankroll=o.bankroll;
+  if(o.stats&&typeof o.stats==="object") for(const k in S.stats) if(typeof o.stats[k]==="number"&&isFinite(o.stats[k])) S.stats[k]=o.stats[k];
+  if(Array.isArray(o.mistakes)) S.mistakes=o.mistakes.filter(m=>m&&typeof m==="object").slice(0,40);
+  if(Array.isArray(o.spark)&&o.spark.length) S.spark=o.spark.filter(s=>s&&typeof s.b==="number");
+  if(!S.spark.length) S.spark=[{b:S.bankroll,m:false}];
+  renderMistakes(); renderSpark(); render();
+}
 /* ================= init ================= */
 newShoe();
 newSeats();
@@ -4347,6 +4370,7 @@ renderSideSpots();
 renderProfit();
 autoFit();
 restorePrefs();
+restoreSession();
 </script>
 </body>
 </html>
