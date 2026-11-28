@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Blackjack card counting trainer: live tables, drills, deviations, and a profit calculator.">
 <meta name="theme-color" content="#12141a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -948,6 +948,29 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
   .prof-table th,.prof-table td{padding:5px 6px}
 }
 
+/* touch sizing: 44px minimum targets, notch and home bar insets */
+@media (hover:none){.act>span[style*="opacity"]{display:none}}
+@media (max-width:900px){
+  header{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+  main{padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
+  nav button{min-height:44px}
+  #muteBtn{min-width:44px;min-height:44px}
+  .rail-card button,.drill-tabs button,.drill-box button,#hudEditBtn,#peekBtn,#quizBtn,#resetBtn{min-height:44px}
+  input[type=range]{min-height:44px}
+  select{min-height:44px}
+  label.set{min-height:44px}
+  .sh-label{display:none}
+  .sh-decks{font-size:11px}
+  .bet-pill em{font-size:10px}
+  .card .corner small{font-size:10.5px}
+  footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+}
+@media (max-width:400px){
+  .shoe-visual{width:88px;right:6px}
+  .sh-window{width:36px}
+  .sh-roller{right:22px}
+}
+
 .bet-pill.empty{animation:betCall 1.7s ease-in-out infinite}
 @keyframes betCall{
   0%,100%{box-shadow:0 8px 18px #000a, 0 0 0 0 #e6c76e00, inset 0 2px 6px #ffffffcc}
@@ -971,7 +994,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
   </nav>
   <div class="hdr-right">
     <span data-info="hdrbank">Bankroll <b id="hdrBank">$1,000</b></span>
-    <span data-info="hdracc">Accuracy <b id="hdrAcc">:</b></span>
+    <span data-info="hdracc">Accuracy <b id="hdrAcc">·</b></span>
     <span id="hdrShoe" data-info="shoe">Shoe :</span>
     <button class="mini" id="muteBtn" title="Mute all sound">🔊</button>
   </div>
@@ -1765,7 +1788,7 @@ function render(){
 
   animateDeals();
   el("hdrBank").textContent=money(S.bankroll);
-  el("hdrAcc").textContent=S.stats.dec?Math.round(100*S.stats.decOK/S.stats.dec)+"%":":";
+  el("hdrAcc").textContent=S.stats.dec?Math.round(100*S.stats.decOK/S.stats.dec)+"%":"·";
   el("hdrShoe").textContent=`Shoe ${S.pos}/${S.shoe.length}${S.needShuffle?" · shuffle next":""}`;
   { const remain=(S.shoe.length-S.pos)/52;
     const frac=Math.max(0,Math.min(1,(S.shoe.length-S.pos)/S.shoe.length));
