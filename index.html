@@ -504,6 +504,22 @@ td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
 .dev-opts .act.pick-bad{box-shadow:0 0 0 2px var(--bad);opacity:.75}
 .bet-drill{display:flex;gap:38px;align-items:center;justify-content:center;flex-wrap:wrap;padding:22px 16px}
 .bet-left{white-space:nowrap}
+.tab-drill{padding:20px 14px 18px}
+.tab-felt{--card-w:58px;--card-h:83px;display:flex;flex-wrap:wrap;gap:18px 26px;justify-content:center;align-items:flex-start;min-height:calc(var(--card-h) * 2 + 54px);margin-bottom:14px}
+.tab-felt .tab-dealer{flex-basis:100%;display:flex;justify-content:center}
+.tab-felt .bs-side>span{font-size:9.5px;letter-spacing:.24em}
+.tab-felt .hand-cards .card{margin-left:calc(var(--card-w) * -0.5)}
+#tabQ{font-size:19px}
+.tab-felt .hand-cards .card:first-child{margin-left:0}
+.tab-felt .card{animation:tabIn .32s cubic-bezier(.2,.8,.3,1) both}
+.tab-felt .card.back{animation:tabFlip .28s ease both}
+@keyframes tabIn{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tabFlip{from{transform:rotateY(90deg)}to{transform:none}}
+.tab-idle{align-self:center;text-align:center;color:var(--cream-dim);font-size:15px;letter-spacing:.06em;line-height:1.7}
+.tab-idle span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+@media (max-width:600px){
+  .tab-felt{--card-w:44px;--card-h:63px;gap:14px 16px}
+}
 .bet-left i{font-style:normal}
 @media (max-width:600px){
   #betOpts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -1354,6 +1370,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       <button data-dm="dmBs" data-info="dbs">Basic Strategy</button>
       <button data-dm="dmDev" data-info="ddev">Deviations</button>
       <button data-dm="dmBet" data-info="dbet">Bet Sizing</button>
+      <button data-dm="dmTab" data-info="dtab">Table Flash</button>
     </div>
 
     <div class="dm on" id="dmRun">
@@ -1479,6 +1496,30 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
             <div class="dev-opts" id="betOpts"></div>
             <div class="drill-fb" id="betFb"></div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dm" id="dmTab">
+      <div class="drill-controls">
+        <button class="act primary" id="tabNew">Deal a table</button>
+        <div class="dc" data-info="drsystem">System
+          <select id="tabSystem"></select>
+        </div>
+        <div class="dc" data-info="dtabseats">Players
+          <select id="tabSeats"><option>3</option><option selected>5</option><option>7</option></select>
+        </div>
+        <div class="dc" data-info="dtabshow">Show for
+          <select id="tabShow"><option value="2000">2 seconds</option><option value="4000" selected>4 seconds</option><option value="7000">7 seconds</option><option value="0">Until I answer</option></select>
+        </div>
+        <div class="drill-score" id="tabScore">0 / 0</div>
+      </div>
+      <div class="stage">
+        <div class="tab-drill">
+          <div class="tab-felt" id="tabFelt"><div class="tab-idle">A finished round, every card face up<br><span>count the whole table at a glance</span></div></div>
+          <div class="drill-q bs-q" id="tabQ"><small>count only these cards, starting from 0 · press Enter</small></div>
+          <div class="drill-answer"><input type="number" id="tabInput" step="1" placeholder="0" disabled><button class="act primary" id="tabGo" disabled>Check</button></div>
+          <div class="drill-fb" id="tabFb"></div>
         </div>
       </div>
     </div>
@@ -2792,6 +2833,9 @@ const INFO={
   dtc:["True Count","Given a running count and decks left, enter the whole number true count. Set Decks left to the tray to estimate the decks played first, as you would at a table."],
   ddev:["Deviations","A hand and a true count. Pick the correct play. On a keyboard, the left and right arrows answer."],
   dbet:["Bet Sizing","A running count and the decks left in a 6 deck Hi-Lo shoe. Work out the true count and pick the bet your spread calls for, the same ramp the table grades you on. The ramp moves up at each whole true count. On a keyboard, the number keys pick the bets in order."],
+  dtab:["Table Flash","A finished round at a full table flashes for a moment, every card face up. Count all of it as one group and enter the total for those cards, starting from 0. Pairing a high card with a low card so they cancel is the fastest way through a crowded table."],
+  dtabseats:["Players","How many player hands are on the table, besides the dealer."],
+  dtabshow:["Show for","How long the table stays face up before the cards turn over. Until I answer leaves them up and times you instead."],
   dbetshow:["Decks left","Show the decks left as a number, or show only the discard tray so you estimate the decks played first, the way you would at a real table."],
   mathfreq:["Quiz frequency","How often pit questions appear."],
   mathdiff:["Quiz difficulty","How hard the pit questions are."],
@@ -3848,6 +3892,7 @@ document.querySelectorAll(".drill-tabs button").forEach(b=>{
     if(b.dataset.dm==="dmDev"&&!DEVST.cur) newDevQ();
     if(b.dataset.dm==="dmBs"&&!BSQ.cur) newBsQ();
     if(b.dataset.dm==="dmBet"&&!BETQ.cur) newBetQ();
+    if(b.dataset.dm==="dmTab") setTimeout(()=>el("tabNew").focus(),0);
   });
 });
 
@@ -4079,6 +4124,73 @@ function newBetQ(){
 }
 el("betNew").onclick=newBetQ;
 el("betShow").onchange=newBetQ;
+
+/* Table Flash: a whole finished round shown at once, counted as one group */
+const TABQ={cur:null,n:0,ok:0,timer:null};
+fillSystems(el("tabSystem"));
+function tabHand(shoe,dealer){
+  const take=()=>{ const c=shoe.pop(); c._dealt=true; return c; };
+  const h=[take(),take()];
+  // Draw the way a finished round looks: stiff hands take cards, dealer hits to 17.
+  if(dealer){ while(handVal(h).total<17) h.push(take()); }
+  else{ while(handVal(h).total<=11 || (handVal(h).total<=16 && Math.random()<0.55)) h.push(take()); }
+  return h;
+}
+function newTabQ(){
+  clearTimeout(TABQ.timer);
+  const sys=SYSTEMS[el("tabSystem").value], seats=+el("tabSeats").value, show=+el("tabShow").value;
+  const shoe=buildShoe(6);
+  const hands=[]; for(let i=0;i<seats;i++) hands.push(tabHand(shoe,false));
+  const dealer=tabHand(shoe,true);
+  const all=hands.flat().concat(dealer);
+  const ans=all.reduce((t,c)=>t+sys.vals[c.r],0);
+  TABQ.cur={ans,cards:all.length,done:false,t0:performance.now(),show,dealer,hands};
+  drawTab(TABQ.cur,true);
+  el("tabQ").innerHTML=`${all.length} cards on the felt<small>${el("tabSystem").value} · count only these cards, starting from 0 · press Enter</small>`;
+  el("tabFb").textContent=""; el("tabFb").className="drill-fb";
+  const inp=el("tabInput"); inp.disabled=false; inp.value=""; el("tabGo").disabled=false;
+  if(!matchMedia("(pointer:coarse)").matches) inp.focus({preventScroll:true});
+  if(show){
+    const cur=TABQ.cur;
+    TABQ.timer=setTimeout(()=>{ if(TABQ.cur===cur&&!cur.done) coverTab(); },show);
+  }
+}
+function drawTab(q,stagger){
+  const felt=el("tabFelt"); felt.innerHTML="";
+  const side=(label,cards,cls)=>{
+    const w=document.createElement("div"); w.className="bs-side"+(cls?" "+cls:"");
+    w.innerHTML=`<span>${label}</span>`;
+    const hc=document.createElement("div"); hc.className="hand-cards";
+    cards.forEach(c=>hc.appendChild(cardEl(c)));
+    w.appendChild(hc); return w;
+  };
+  felt.appendChild(side("Dealer",q.dealer,"tab-dealer"));
+  q.hands.forEach((h,i)=>felt.appendChild(side("Seat "+(i+1),h)));
+  if(stagger) felt.querySelectorAll(".card").forEach((c,i)=>c.style.animationDelay=(i*18)+"ms");
+}
+function coverTab(){
+  el("tabFelt").querySelectorAll(".hand-cards").forEach(hc=>{
+    const n=hc.children.length; hc.innerHTML="";
+    for(let i=0;i<n;i++) hc.appendChild(backEl());
+  });
+}
+el("tabGo").onclick=()=>{
+  const cur=TABQ.cur; if(!cur||cur.done) return;
+  const g=parseInt(el("tabInput").value,10);
+  if(Number.isNaN(g)) return;
+  cur.done=true; clearTimeout(TABQ.timer);
+  const ok=g===cur.ans, secs=(performance.now()-cur.t0)/1000;
+  TABQ.n++; if(ok){TABQ.ok++; sfxTick();} else sfxWrong();
+  el("tabScore").textContent=`${TABQ.ok} / ${TABQ.n}`;
+  const fb=el("tabFb"); fb.className="drill-fb "+(ok?"good":"bad");
+  fb.textContent=(ok?"✓ ":"✗ ")+"The table counts "+(cur.ans>0?"+":"")+cur.ans+(cur.show?"":" · "+secs.toFixed(1)+"s");
+  el("tabInput").disabled=true; el("tabGo").disabled=true;
+  if(cur.show) drawTab(cur,false);
+  setTimeout(()=>{ if(TABQ.cur===cur) newTabQ(); },ok?1600:3200);
+};
+el("tabInput").addEventListener("keydown",e=>{ if(e.key==="Enter") el("tabGo").click(); });
+el("tabNew").onclick=newTabQ;
+["tabSystem","tabSeats","tabShow"].forEach(id=>el(id).onchange=()=>{ if(TABQ.cur) newTabQ(); });
 
 // Answer keys for the multiple choice drills: H S D P R for basic strategy,
 // left and right arrows for deviations, number keys for bet sizing.
