@@ -527,6 +527,9 @@ td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
   .bet-left{display:block}
   .bet-left i{display:none}
 }
+.dev-opts .act .key-n{position:absolute;top:4px;left:7px;font-size:9.5px;font-weight:400;opacity:.5;font-family:var(--mono)}
+#betOpts .act{position:relative}
+@media (hover:none){.act u{text-decoration:none}.dev-opts .act .key-n{display:none}}
 .dev-opts .act small.bet-amt{display:block;font-size:10.5px;font-weight:400;opacity:.7;letter-spacing:.04em;margin-top:2px}
 .tray-visual{width:150px;height:190px;border-radius:10px;background:linear-gradient(180deg,#2a1c11,#170f08);border:1px solid #c9a24b55;box-shadow:inset 0 4px 14px #000c,0 8px 20px #0009;display:flex;align-items:flex-end;justify-content:center;padding:10px;flex:none}
 .tray-stack{width:104px;border-radius:3px 3px 0 0;background:repeating-linear-gradient(180deg,#f6f2e8 0 1.6px,#cfc8b6 1.6px 3.2px);box-shadow:0 -2px 6px #0007;transform:skewX(-1.5deg);transition:height .3s ease}
@@ -2243,6 +2246,7 @@ window.doShuffle=()=>{
 
 /* ================= grading ================= */
 const ACTION_NAMES={hit:"Hit",stand:"Stand",double:"Double",split:"Split",surrender:"Surrender"};
+const ACTION_KEYED={hit:"<u>H</u>it",stand:"<u>S</u>tand",double:"<u>D</u>ouble",split:"S<u>p</u>lit",surrender:"Su<u>r</u>render"};
 function describe(cards,up){
   const v=handVal(cards); const pr=pairRank(cards);
   const upTxt=up===11?"A":up;
@@ -3996,7 +4000,7 @@ function newDevQ(){
   DEVBTN[q[1]].forEach((label,i)=>{
     const b=document.createElement("button");
     b.className="act "+(i===0?"a-double":"a-surr");
-    b.textContent=label;
+    b.innerHTML=label+` <span style="opacity:.6;font-size:11px">(${i===0?"←":"→"})</span>`;
     b.onclick=()=>{
       if(DEVST.cur.done) return;
       DEVST.cur.done=true;
@@ -4060,7 +4064,7 @@ function newBsQ(){
   acts.forEach(a=>{
     const b=document.createElement("button");
     b.className="act a-"+(a==="surrender"?"surr":a);
-    b.textContent=ACTION_NAMES[a];
+    b.innerHTML=ACTION_KEYED[a];
     b.onclick=()=>{
       if(BSQ.cur.done) return;
       BSQ.cur.done=true;
@@ -4099,11 +4103,11 @@ function newBetQ(){
   el("betFb").textContent=""; el("betFb").className="drill-fb";
   const R=(S.cfg.customRamp&&S.cfg.ramp)?S.cfg.ramp:[1,2,4,8,10,12];
   const opts=el("betOpts"); opts.innerHTML="";
-  [...new Set(R)].sort((a,b)=>a-b).forEach(u=>{
+  [...new Set(R)].sort((a,b)=>a-b).forEach((u,i)=>{
     const b=document.createElement("button");
     b.className="act a-stand";
     b.dataset.u=u;
-    b.innerHTML=`${u} unit${u===1?"":"s"}<small class="bet-amt">${money(u*S.cfg.unit)}</small>`;
+    b.innerHTML=`${i<9?`<span class="key-n">${i+1}</span>`:""}${u} unit${u===1?"":"s"}<small class="bet-amt">${money(u*S.cfg.unit)}</small>`;
     b.onclick=()=>{
       const cur=BETQ.cur;
       if(cur.done) return;
