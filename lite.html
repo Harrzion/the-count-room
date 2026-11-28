@@ -1161,7 +1161,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
         <p class="info-hint">Pick a chip, then click a spot under the table. Amounts repeat every hand until cleared.</p>
       </div>
 <div class="rail-card" id="rc-sound">
-        <h3 data-info="sounddisplay">Sound &amp; Display</h3>
+        <h3><span data-info="sounddisplay">Sound &amp; Display</span> <button class="mini" id="prefsReset" data-info="prefsreset" style="float:right">Defaults</button></h3>
         <div class="set-grid">
           <label class="set" data-info="sfx">Sound effects
             <span class="switch"><input type="checkbox" id="setSfx" checked><i></i></span>
@@ -2513,6 +2513,7 @@ const INFO={
   hdrbank:["Bankroll","Your money. Refills to $1,000 if you bust."],
   hdracc:["Accuracy","Percent of graded decisions that matched the book."],
   shufflebtn:["Shuffle","Reshuffles the shoe, applies any rule changes, and resets the count."],
+  prefsreset:["Restore default settings","Your settings are saved on this device and come back on your next visit. This clears them and reloads the table with the default settings. Works between hands only."],
   resetbtn:["Reset session","Resets stats, mistakes, and bankroll. Works between hands only."],
   hudedit:["Edit layout","Move the panels up and down. Order resets on reload."],
   showtotals:["Show hand totals","Shows or hides the totals under every hand."],
@@ -3790,6 +3791,7 @@ function applyCustomRamp(on){
   el("rampEdit").style.display=on?"flex":"none";
   el("pRampEdit").style.display=on?"flex":"none";
   updateRampLine(); renderProfit();
+  if(typeof savePrefs==="function") savePrefs();
 }
 el("setCustomRamp").onchange=e=>applyCustomRamp(e.target.checked);
 el("pSetCustomRamp").onchange=e=>applyCustomRamp(e.target.checked);
@@ -4073,6 +4075,48 @@ document.querySelectorAll(".settings-strip .rail-card>h3").forEach(hd=>{
     hd.parentElement.classList.toggle("closed");
   });
 });
+/* ================= saved settings ================= */
+// Settings live in localStorage, separately for the full and lite pages.
+const PREFS_KEY="countroom.settings."+(/lite\.html$/.test(location.pathname)?"lite":"full");
+function prefInputs(){ return [...document.querySelectorAll('input[id^="set"],select[id^="set"]')]; }
+let prefsRestoring=false;
+function savePrefs(){
+  if(prefsRestoring) return;
+  try{
+    const o={ramp:S.cfg.ramp.slice()};
+    prefInputs().forEach(x=>{ o[x.id]=x.type==="checkbox"?x.checked:x.value; });
+    localStorage.setItem(PREFS_KEY,JSON.stringify(o));
+  }catch(e){}
+}
+function restorePrefs(){
+  let o=null;
+  try{ o=JSON.parse(localStorage.getItem(PREFS_KEY)||"null"); }catch(e){}
+  if(!o||typeof o!=="object") return;
+  const quiet=toast; toast=()=>{}; prefsRestoring=true;
+  try{
+    if(Array.isArray(o.ramp)&&o.ramp.length===6&&o.ramp.every(v=>+v>=0&&+v<=50)) o.ramp.forEach((v,i)=>setRampValue(i,+v));
+    prefInputs().forEach(x=>{
+      if(!(x.id in o)) return;
+      if(x.type==="checkbox"){ if(x.checked===!!o[x.id]) return; x.checked=!!o[x.id]; }
+      else{
+        if(x.value===String(o[x.id])) return;
+        if(x.tagName==="SELECT"&&![...x.options].some(op=>op.value===String(o[x.id]))) return;
+        x.value=o[x.id];
+      }
+      x.dispatchEvent(new Event("change"));
+    });
+  }finally{ toast=quiet; prefsRestoring=false; }
+  newShoe(); newSeats(); updateRampLine(); render(); renderSideSpots(); renderProfit();
+}
+el("prefsReset").onclick=()=>{
+  if(S.phase!=="betting"){ toast("Finish the hand first","",1800); return; }
+  prefsRestoring=true;
+  try{ localStorage.removeItem(PREFS_KEY); }catch(e){}
+  location.reload();
+};
+document.addEventListener("change",e=>{ if(e.target.id&&/^(set|pSet)/.test(e.target.id)) savePrefs(); });
+document.addEventListener("input",e=>{ if(e.target.classList&&e.target.classList.contains("rampIn")) savePrefs(); });
+
 S.cfg.sideOn=false;
 el("setSideOn").checked=false;
 /* ================= init ================= */
@@ -4089,6 +4133,7 @@ render();
 renderSideSpots();
 renderProfit();
 autoFit();
+restorePrefs();
 </script>
 </body>
 </html>
