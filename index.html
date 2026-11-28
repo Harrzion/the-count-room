@@ -2894,7 +2894,7 @@ function sfxChip(){
   const t=AU.ctx.currentTime;
   [[2100,0],[2900,0.028]].forEach(([fr,dt])=>{
     const o=AU.ctx.createOscillator(); o.type="square"; o.frequency.value=fr;
-    const g=AU.ctx.createGain(); g.gain.setValueAtTime(0.09,t+dt); g.gain.exponentialRampToValueAtTime(0.001,t+dt+0.045);
+    const g=AU.ctx.createGain(); g.gain.value=0; g.gain.setValueAtTime(0.09,t+dt); g.gain.exponentialRampToValueAtTime(0.001,t+dt+0.045);
     o.connect(g); g.connect(AU.sfxG); o.start(t+dt); o.stop(t+dt+0.05);
   });
 }
@@ -2941,14 +2941,14 @@ function sfxWrong(){
   const t=AU.ctx.currentTime;
   const o=AU.ctx.createOscillator(); o.type="sawtooth"; o.frequency.setValueAtTime(170,t); o.frequency.exponentialRampToValueAtTime(120,t+0.22);
   const f=AU.ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=600;
-  const g=AU.ctx.createGain(); g.gain.setValueAtTime(0.11,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
+  const g=AU.ctx.createGain(); g.gain.value=0; g.gain.setValueAtTime(0.11,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
   o.connect(f); f.connect(g); g.connect(AU.sfxG); o.start(t); o.stop(t+0.25);
 }
 function sfxTick(){
   if(!AU.ctx||!S.cfg.sfx) return;
   const t=AU.ctx.currentTime;
   const o=AU.ctx.createOscillator(); o.type="sine"; o.frequency.value=1320;
-  const g=AU.ctx.createGain(); g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
+  const g=AU.ctx.createGain(); g.gain.value=0; g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
   o.connect(g); g.connect(AU.sfxG); o.start(t); o.stop(t+0.08);
 }
 const BARS=[
@@ -3184,7 +3184,7 @@ function playDreamyBar(idx,when){
 function kick(when,g){
   const o=AU.ctx.createOscillator();o.type="sine";
   o.frequency.setValueAtTime(130,when);o.frequency.exponentialRampToValueAtTime(45,when+0.10);
-  const gn=AU.ctx.createGain();gn.gain.setValueAtTime(g,when);gn.gain.exponentialRampToValueAtTime(0.001,when+0.15);
+  const gn=AU.ctx.createGain();gn.gain.value=0;gn.gain.setValueAtTime(g,when);gn.gain.exponentialRampToValueAtTime(0.001,when+0.15);
   o.connect(gn);gn.connect(AU.musG);o.start(when);o.stop(when+0.16);
 }
 function snare(when,g){
