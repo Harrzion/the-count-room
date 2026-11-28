@@ -601,6 +601,21 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;
     repeating-conic-gradient(from 0deg at 50% 50%, #7a1f16 0 12deg, #93251a 12deg 24deg),
     #7a1f16;
   box-shadow:0 3px 8px #000a, inset 0 0 0 3px #f6f2e8, inset 0 0 0 4.5px #7a1f16, inset 0 0 0 6px #d9b64a55}
+/* hole card turn: the card rotates a half turn and the back layer drops away at the edge-on midpoint */
+.card.reveal{animation:holeTurn .52s both;transform-origin:center}
+@keyframes holeTurn{
+  0%{transform:perspective(700px) rotateY(180deg) scale(1);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  50%{transform:perspective(700px) rotateY(90deg) scale(1.08) translateY(-4px);animation-timing-function:cubic-bezier(0,.55,.45,1)}
+  100%{transform:perspective(700px) rotateY(0) scale(1)}
+}
+.card .flip-back{position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 50%, #f6f2e8 0 7%, transparent 8%),
+    repeating-conic-gradient(from 0deg at 50% 50%, #7a1f16 0 12deg, #93251a 12deg 24deg),
+    #7a1f16;
+  box-shadow:inset 0 0 0 3px #f6f2e8, inset 0 0 0 4.5px #7a1f16, inset 0 0 0 6px #d9b64a55;
+  animation:holeBack .52s linear both}
+@keyframes holeBack{0%,49.9%{opacity:1}50%,100%{opacity:0}}
 .card.big .corner{top:9px;left:11px;font-size:26px}
 .card.big .corner small{font-size:21px}
 .card.big .pips .p{font-size:calc(var(--card-w)*var(--s)*0.2)}
@@ -1707,7 +1722,7 @@ function cardEl(c,big=false){
   }
   d.innerHTML=inner;
   if(!big){
-    if(c._flip){ d.classList.add("reveal"); c._flip=false; c._dealt=true; }
+    if(c._flip){ d.classList.add("reveal"); d.insertAdjacentHTML("beforeend",'<i class="flip-back"></i>'); c._flip=false; c._dealt=true; }
     else if(!c._dealt){ c._dealt=true; d.classList.add("pre-fly"); }
   }
   return d;
