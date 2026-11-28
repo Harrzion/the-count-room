@@ -1476,7 +1476,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       </div>
       <div class="stage">
         <div style="padding:26px">
-          <div class="drill-q" id="devQ">:<small>Hi-Lo · dealer stands on 17 · best play?</small></div>
+          <div class="drill-q" id="devQ"><small>Hi-Lo · best play?</small></div>
           <div class="dev-opts" id="devOpts"></div>
           <div class="drill-fb" id="devFb"></div>
         </div>
@@ -1754,16 +1754,20 @@ function bookMove(cards, up, o){
       if(total===15 && up===11 && o.s17 && o.tc>=1) return {a:"surrender",dev:true};
     }
     const skip15v10 = fab && total===15 && up===10 && o.tc<0;
+    // H17: basic surrenders 15 vs A; the Fab 4 index (-1) plays on below it.
+    const skip15vA = fab && !o.s17 && total===15 && up===11 && o.tc<-1;
     if(o.s17){
       if((total===16 && up>=9) || (total===15 && up===10 && !skip15v10)) return {a:"surrender",dev:false};
     }else{
-      if((total===16 && up>=9) || (total===15 && up===10 && !skip15v10) || (total===15 && up===11) || (total===17 && up===11)) return {a:"surrender",dev:false};
+      if((total===16 && up>=9) || (total===15 && up===10 && !skip15v10) || (total===15 && up===11 && !skip15vA) || (total===17 && up===11)) return {a:"surrender",dev:false};
     }
   }
 
   // Illustrious 18 index plays (hard hands)
   if(dev && !soft){
     const k = total+"v"+up;
+    // H17: basic doubles 11 vs A; the index drops to -1, below which you hit.
+    if(k==="11v11" && !o.s17) return o.canDouble && o.tc>=-1 ? {a:"double",dev:false} : {a:"hit",dev:o.tc<-1};
     if(k in I18_DOUBLE && o.canDouble && o.tc>=I18_DOUBLE[k]) return {a:"double",dev:true};
     if(k in I18_STAND){
       const stand = o.tc>=I18_STAND[k];
@@ -2835,7 +2839,7 @@ const INFO={
   ddevset:["Index set","Illustrious 18 are the most valuable count based plays. Fab 4 are the four surrender plays, used where late surrender is offered."],
   dest:["Deck Estimation","Guess how many decks are in the discard tray, within half a deck."],
   dtc:["True Count","Given a running count and decks left, enter the whole number true count. Set Decks left to the tray to estimate the decks played first, as you would at a table."],
-  ddev:["Deviations","A hand and a true count. Pick the correct play. On a keyboard, the left and right arrows answer."],
+  ddev:["Deviations","A hand and a true count. Pick the correct play. The indexes follow the soft 17 rule in Table Rules. On a keyboard, the left and right arrows answer."],
   dbet:["Bet Sizing","A running count and the decks left in a 6 deck Hi-Lo shoe. Work out the true count and pick the bet your spread calls for, the same ramp the table grades you on. The ramp moves up at each whole true count. On a keyboard, the number keys pick the bets in order."],
   dtab:["Table Flash","A finished round at a full table flashes for a moment, every card face up. Count all of it as one group and enter the total for those cards, starting from 0. Pairing a high card with a low card so they cancel is the fastest way through a crowded table."],
   dtabseats:["Players","How many player hands are on the table, besides the dealer."],
@@ -2868,7 +2872,7 @@ const INFO={
   clocktime:["Clock time","How long you get per decision."],
   decksreadout:["Decks left readout","Shows the exact decks remaining under the shoe and the card count in the header. Turn it off to estimate decks left from the shoe and discards, the way you must in a casino."],
   autocheck:["Count checks","Stops play and asks for the running count. End of shoe checks when the cut card comes out, Every 5 hands checks on a fixed beat, Random checks about one hand in five so you never know when it is coming. Results add to Count checks in the session panel."],
-  fab4:["Fab 4 surrenders","The four surrender index plays for the Hi-Lo count. Surrender 15 vs 10 at TC 0 or higher, 15 vs 9 at +2, 15 vs A at +1, and 14 vs 10 at +3. Below those counts, play on. Needs late surrender and Hi-Lo."],
+  fab4:["Fab 4 surrenders","The four surrender index plays for the Hi-Lo count. Surrender 15 vs 10 at TC 0 or higher, 15 vs 9 at +2, 15 vs A at +1 (at -1 when the dealer hits soft 17), and 14 vs 10 at +3. Below those counts, play on. Needs late surrender and Hi-Lo."],
   customramp:["Custom ramp","Set your own units for each true count. Bet grading and the profit tab both use your numbers, so edit the ramp here and watch the hourly rate move."],
   pkelly:["Find best ramp","Type the risk of ruin you can accept, and this finds the ramp with the highest hourly rate that stays at or under it, for this bankroll, unit, and game. Bets are sized in proportion to your edge at each count, then fine tuned in whole units. With play every hand, the minimum bets at bad counts drag the numbers. Wong out or backcount and the same search gets much better."],
   shoerecap:["Last shoe","Your bet on each hand of the last shoe, in units, against the count at the moment you bet. High and low counts are the top and bottom third of the hands you played. A counter bets small when the count is low and spreads up as it rises. It appears only after the shuffle, so it never gives away the live count. The arrows step back through your last five shoes."],
@@ -3991,10 +3995,13 @@ const DEVST={cur:null,n:0,ok:0};
 function newDevQ(){
   const set=el("devSet").value;
   const pool=set==="fab4"?DEVQ_FAB4:set==="both"?DEVQ.concat(DEVQ_FAB4):DEVQ;
-  const q=pool[Math.floor(Math.random()*pool.length)];
+  const q=pool[Math.floor(Math.random()*pool.length)].slice();
+  // Follows the table's soft 17 rule: with H17 these two indexes drop to -1.
+  const h17=!S.cfg.s17;
+  if(h17&&(q[0]==="11 vs A"||q[0]==="15 vs A")) q[2]=-1;
   const tc=q[2]+Math.floor(Math.random()*5)-2;
   DEVST.cur={kind:q[1],idx:q[2],tc};
-  el("devQ").innerHTML=`${q[0]} &nbsp;·&nbsp; <span style="white-space:nowrap">TC ${tc>0?"+":""}${tc}</span><small>Hi-Lo · dealer stands on 17${q[1]==="R"?" · late surrender":""} · best play?</small>`;
+  el("devQ").innerHTML=`${q[0]} &nbsp;·&nbsp; <span style="white-space:nowrap">TC ${tc>0?"+":""}${tc}</span><small>Hi-Lo · dealer ${h17?"hits":"stands on"} soft 17${q[1]==="R"?" · late surrender":""} · best play?</small>`;
   el("devFb").textContent=""; el("devFb").className="drill-fb";
   const opts=el("devOpts"); opts.innerHTML="";
   DEVBTN[q[1]].forEach((label,i)=>{
