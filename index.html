@@ -1408,13 +1408,19 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
     <div class="dm" id="dmTc">
       <div class="drill-controls">
         <button class="act primary" id="tcNew">New question</button>
+        <div class="dc" data-info="dbetshow">Decks left
+          <select id="tcShow"><option value="num" selected>Shown as a number</option><option value="tray">Judge from the tray</option></select>
+        </div>
         <div class="drill-score" id="tcScore">0 / 0</div>
       </div>
       <div class="stage">
-        <div style="padding:26px">
-          <div class="drill-q" id="tcQ">:<small>whole number true count · truncate toward zero · press Enter</small></div>
+        <div class="bet-drill">
+          <div class="tray-visual" id="tcTray" style="display:none"><div class="tray-stack" id="tcStack" style="height:0px"></div></div>
+          <div>
+          <div class="drill-q" id="tcQ"><small>whole number true count · truncate toward zero · press Enter</small></div>
           <div class="drill-answer"><input type="number" id="tcInput" step="1" placeholder="0"><button class="act primary" id="tcGo">Check</button></div>
           <div class="drill-fb" id="tcFb"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2783,7 +2789,7 @@ const INFO={
   dbsmix:["Hands","Drill every hand type, or focus on hard totals, soft totals or pairs. Tough spots are the close calls players miss most. Your mistakes replays the basic strategy hands you got wrong at the table."],
   ddevset:["Index set","Illustrious 18 are the most valuable count based plays. Fab 4 are the four surrender plays, used where late surrender is offered."],
   dest:["Deck Estimation","Guess how many decks are in the discard tray, within half a deck."],
-  dtc:["True Count","Given a running count and decks left, enter the whole number true count."],
+  dtc:["True Count","Given a running count and decks left, enter the whole number true count. Set Decks left to the tray to estimate the decks played first, as you would at a table."],
   ddev:["Deviations","A hand and a true count. Pick the correct play. On a keyboard, the left and right arrows answer."],
   dbet:["Bet Sizing","A running count and the decks left in a 6 deck Hi-Lo shoe. Work out the true count and pick the bet your spread calls for, the same ramp the table grades you on. The ramp moves up at each whole true count. On a keyboard, the number keys pick the bets in order."],
   dbetshow:["Decks left","Show the decks left as a number, or show only the discard tray so you estimate the decks played first, the way you would at a real table."],
@@ -3872,9 +3878,13 @@ el("estInput").addEventListener("keydown",e=>{ if(e.key==="Enter") el("estGo").c
 const TCQ={ans:null,n:0,ok:0};
 function newTcQ(){
   let rc=0; while(rc===0) rc=Math.floor(Math.random()*49)-24;
-  const decks=(1+Math.floor(Math.random()*13))/2;
-  TCQ.ans=Math.trunc(rc/decks); TCQ.done=false;
-  el("tcQ").innerHTML=`RC ${rc>0?"+":""}${rc} &nbsp;·&nbsp; ${decks} deck${decks===1?"":"s"} left<small>whole number true count · truncate toward zero · press Enter</small>`;
+  const tray=el("tcShow").value==="tray";
+  const decks=tray?(2+Math.floor(Math.random()*10))/2:(1+Math.floor(Math.random()*13))/2;
+  TCQ.ans=Math.trunc(rc/decks); TCQ.done=false; TCQ.left=decks; TCQ.tray=tray;
+  el("tcTray").style.display=tray?"":"none";
+  el("tcStack").style.height=((6-decks)*52*0.42).toFixed(0)+"px";
+  const where=tray?"":`<span class="bet-left"><i>&nbsp; · &nbsp;</i>${decks} deck${decks===1?"":"s"} left</span>`;
+  el("tcQ").innerHTML=`RC ${rc>0?"+":""}${rc}${where}<small>${tray?"6 deck shoe · decks left from the tray · truncate toward zero":"whole number true count · truncate toward zero · press Enter"}</small>`;
   el("tcInput").value=""; el("tcFb").textContent=""; el("tcFb").className="drill-fb";
   el("tcInput").focus();
 }
@@ -3903,6 +3913,7 @@ function resetDrills(){
   el("quizModal").classList.remove("show");
 }
 el("tcNew").onclick=newTcQ;
+el("tcShow").onchange=newTcQ;
 el("tcGo").onclick=()=>{
   const g=parseInt(el("tcInput").value,10);
   if(Number.isNaN(g)||TCQ.ans===null||TCQ.done) return;
@@ -3912,7 +3923,7 @@ el("tcGo").onclick=()=>{
   el("tcScore").textContent=`${TCQ.ok} / ${TCQ.n}`;
   const fb=el("tcFb");
   fb.className="drill-fb "+(ok?"good":"bad");
-  fb.textContent=(ok?"✓ TC ":"✗ TC ")+(TCQ.ans>0?"+":"")+TCQ.ans;
+  fb.textContent=(ok?"✓ ":"✗ ")+(TCQ.tray?TCQ.left+" decks left, ":"")+"TC "+(TCQ.ans>0?"+":"")+TCQ.ans;
   setTimeout(newTcQ,1300);
 };
 el("tcInput").addEventListener("keydown",e=>{ if(e.key==="Enter") el("tcGo").click(); });
