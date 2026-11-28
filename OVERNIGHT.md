@@ -33,6 +33,15 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Bug: in Deck Estimation, True Count and Deviations drills a second click or Enter during the feedback pause scored the same question twice.
 - Feature: Basic Strategy drill (Count Drill tab). Random hand vs upcard, graded with the same book as the table for the rules set in Table Rules, filter for hard, soft or pairs, shows the book play and the reason, correct button highlighted. Checked on lite at 375px (no overflow, 44px targets).
 
+- Feature: Basic Strategy drill hand filter gains Tough spots (the close calls) and Your mistakes (replays basic strategy hands you missed at the table; falls back to random hands with a note when none are logged).
+- Feature: Last Shoe card (right rail). After each shuffle it charts your bet per hand against the count (true count, or running count for KO), with average bet at high vs low counts, the spread you actually used and the peak count. Hidden until the shuffle so it never leaks the live count; Reset clears it.
+- Feature: Deviations drill has an Index set picker: Illustrious 18, Fab 4 surrenders, or both. Fab 4 values match the table engine.
+- Feature: Run the Deck Pace option. Your pace advances on tap or Space, times the run, and keeps a best time per system, decks and cards per flash (only with a correct count; stored in localStorage, shared by full and lite).
+- Bug: Space or Enter on the Count Drill, Charts or Profit tab dealt a hidden hand at the table (and took the bet). Table shortcuts now only work on the Table tab.
+- Phone: strategy charts clipped their right column at 375px; now fit with margin. Drill switches (Live count) get a 44px tap area.
+- Graphics: court card frame is narrower and taller so it never covers the corner rank and suit.
+- Regression bot rerun this session: 300+ hands full and lite across systems, deck counts and rules, no console errors.
+
 ## In progress
 - Nothing half-finished.
 
