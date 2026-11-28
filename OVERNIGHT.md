@@ -40,13 +40,20 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Phone: strategy charts clipped their right column at 375px; now fit with margin. Drill switches (Live count) get a 44px tap area.
 - Graphics: court card frame is narrower and taller so it never covers the corner rank and suit.
 - Regression bot rerun this session: 300+ hands full and lite across systems, deck counts and rules, no console errors.
+- Feature: Bet Sizing drill (Count Drill tab). Running count and decks left in a 6 deck Hi-Lo shoe, pick the bet your spread calls for (same ramp the table grades, custom ramp included). Decks left shown as a number or judged from the discard tray. Grading checked over 500 questions.
+- Feature: True Count drill gets the same Decks left option (number or judge from the tray).
+- Feature: Last Shoe card keeps your last five shoes with arrows to step back; saved with the session, cleared by Reset.
+- Feature: keyboard answers in drills. H S D P R for Basic Strategy, left and right arrows for Deviations, number keys for Bet Sizing. Only active on the Count Drill tab.
+- Bug: table bet grading showed TC rounded (a +2.97 read +3.0 while calling for the +2 bet). Now floored to a tenth.
+- Phone: Bet Sizing answers in a three column grid at phone width, decks left on its own line. Checked at 375 and 390, no overflow.
+- Regression rerun this session: KO 1 deck with surrender, side bets, deviations and count checks; Omega II 2 decks no DAS, 5 seats, shot clock; Zen 8 decks with leaks and pressure quiz. Running count matched a full replay of the shoe (burn card excluded) every round, no console errors. Lite played at 375 and 390.
 
 ## In progress
 - Nothing half-finished.
 
 ## Next up
 - Music: dreamy waltz is the only style without an arrangement pass; it uses voices Harrison designed, so it was left alone. A headless offline render check (OfflineAudioContext per style, RMS, peak, max sample step) is the quick way to verify any music change.
-- Feature ideas: deck estimation drill could reuse the table discard rack look; Last Shoe could keep a few past shoes to compare; a self paced mode for the True Count drill.
+- Feature ideas: Deviations drill could follow the table rules (H17 index changes, other systems); a running count speed test with a full table of hands laid out at once; keyboard answers in the drills could be shown on the buttons on desktop.
 
 ## Needs Harrison's decision
 - Side bet circles use emoji icons, which look less premium than the rest of the table. Replacing them with drawn icons changes their look, so it was left alone.
