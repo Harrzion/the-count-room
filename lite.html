@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
+
 <meta property="og:title" content="Count Room">
 <meta property="og:description" content="Blackjack card counting trainer">
 <meta property="og:image" content="icon-512.png">
@@ -21,6 +22,7 @@ body{background:#050505}
 #casinoBg{display:none}
 .rail-card,.placard{background:#101216;backdrop-filter:none}
 label.set:has(#setMusic),label.set:has(#setMusicStyle),label.set:has(#setSeats),#muteBtn{display:none}
+nav button[data-tab="profit"]{display:none}
 </style>
 <style>
 :root{
@@ -873,7 +875,13 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
   nav{order:3;width:100%;display:flex;gap:4px}
   nav button{flex:1;font-size:12.5px;padding:8px 2px}
   .hdr-right{font-size:11px;gap:10px;margin-left:auto}
-  .play-grid{display:block;max-width:100%}
+  .play-grid{display:flex;flex-direction:column;max-width:100%}
+  .table-wrap{display:contents}
+  .table-wrap:after{display:none}
+  .table{order:1}
+  .side-row{order:2}
+  .rail{order:3;margin-top:14px}
+  .settings-strip{order:4}
   .rail{width:100%;margin-top:14px}
   .table{min-height:400px;padding:14px 8px 20px}
   .felt-text{font-size:10.5px}
@@ -1052,7 +1060,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
             <span class="switch"><input type="checkbox" id="setDAS" checked><i></i></span>
           </label>
           <label class="set" data-info="surrender">Late surrender
-            <span class="switch"><input type="checkbox" id="setSur" checked><i></i></span>
+            <span class="switch"><input type="checkbox" id="setSur"><i></i></span>
           </label>
         </div>
         <button class="act ghost" onclick="doShuffle()" data-info="shufflebtn" style="width:100%;margin-top:12px">Shuffle</button>
@@ -1062,7 +1070,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
         <h3 data-info="betspread">Bet Spread</h3>
         <div class="set-grid">
           <label class="set" data-info="gradebet">Grade my bets
-            <span class="switch"><input type="checkbox" id="setGradeBet" checked><i></i></span>
+            <span class="switch"><input type="checkbox" id="setGradeBet"><i></i></span>
           </label>
           <label class="set" data-info="unit">Unit
             <select id="setUnit"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>50</option><option>100</option></select>
@@ -1552,9 +1560,9 @@ function insuranceBook(o){ return (o.dev && o.sysHiLo && o.tc!==null && o.tc>=3)
 
 /* ================= app state ================= */
 const S = {
-  cfg:{decks:6, others:0, s17:false, das:true, sur:true, speed:420, system:"Hi-Lo", dev:false, pen:0.75, unit:25, gradeBet:true,
+  cfg:{decks:6, others:0, s17:false, das:true, sur:false, speed:420, system:"Hi-Lo", dev:false, pen:0.75, unit:25, gradeBet:false,
        leaks:false, hardMode:false, pressure:false, mathDiff:"easy", chatter:false, sfx:true, music:true, musicStyle:'ballad', autofit:true, mathFreq:'normal', showTotals:true, side:{pp:0,t3:0,ll:0,rm:0,lk:0,bu:0,md:0}, felt:true, sideOn:true, rampHud:true, clock:false, clockSec:3, fab4:false, customRamp:false, ramp:[1,2,4,8,10,12], spark:true},
-  live:{decks:6, s17:false, das:true, sur:true, system:"Hi-Lo"}, // rules locked to current shoe
+  live:{decks:6, s17:false, das:true, sur:false, system:"Hi-Lo"}, // rules locked to current shoe
   shoe:[], pos:0, cut:0, rc:0, needShuffle:false,
   bankroll:1000, bet:0, lastBet:25, insured:false,
   phase:"betting", // betting | dealing | acting | dealer | settle
