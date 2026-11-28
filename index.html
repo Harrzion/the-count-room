@@ -961,7 +961,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
 .side-spot.live{animation:liveShimmer 2.4s ease-in-out infinite}
 @keyframes liveShimmer{0%,100%{box-shadow:0 0 14px #c9a24b3d}50%{box-shadow:0 0 24px #e6c76e77, inset 0 0 12px #e6c76e22}}
 
-/* solid decorated casino spots */
+/* side bet spots: dark lacquer tinted per bet, brass rim and line icon */
 .side-spot[data-sb="pp"]{--sc:#c2185b}
 .side-spot[data-sb="t3"]{--sc:#6a3ab2}
 .side-spot[data-sb="ll"]{--sc:#a4133c}
@@ -970,21 +970,21 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
 .side-spot[data-sb="bu"]{--sc:#c65a11}
 .side-spot[data-sb="md"]{--sc:#0f7d80}
 .side-spot{
-  border:3px solid #d9b64a;
+  --sd:color-mix(in srgb, var(--sc) 42%, #0b0d10 58%);
+  border:2px solid var(--brass);
   background:
-    radial-gradient(circle at 34% 26%, #ffffff2e 0%, transparent 42%),
-    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--sc) 88%, #fff 12%) 0%, var(--sc) 52%, color-mix(in srgb, var(--sc) 55%, #000 45%) 100%);
-  box-shadow:0 8px 18px #000a, inset 0 2px 6px #ffffff2a, inset 0 -6px 12px #00000055;
+    radial-gradient(circle at 34% 24%, #ffffff14 0%, transparent 44%),
+    radial-gradient(circle at 50% 50%, var(--sd) 0%, color-mix(in srgb, var(--sc) 22%, #08090b 78%) 100%);
+  box-shadow:0 8px 18px #000a, inset 0 1px 3px #ffffff1c, inset 0 -6px 12px #00000066;
 }
-.side-spot:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid #ffffff2e;pointer-events:none}
-.side-spot:hover{border-color:#f2d98c;background:
-    radial-gradient(circle at 34% 26%, #ffffff40 0%, transparent 45%),
-    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--sc) 80%, #fff 20%) 0%, var(--sc) 52%, color-mix(in srgb, var(--sc) 55%, #000 45%) 100%);
-  transform:translateY(-4px)}
-.side-spot .ss-name{color:#ffffffea;text-shadow:0 1px 3px #0009;letter-spacing:.14em}
-.side-spot .ss-rtp{color:#ffffff9a;text-shadow:0 1px 2px #0008}
+.side-spot:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid #c9a24b47;pointer-events:none}
+.side-spot:hover{border-color:var(--brass-bright);--sd:color-mix(in srgb, var(--sc) 55%, #0b0d10 45%);transform:translateY(-4px)}
+.side-spot .ss-name{color:var(--cream);text-shadow:0 1px 3px #0009;letter-spacing:.14em}
+.side-spot .ss-rtp{color:#ffffff8a;text-shadow:0 1px 2px #0008}
 .side-spot .ss-amt{color:#ffe9a8;text-shadow:0 0 8px #e6c76e66,0 1px 3px #000a}
-.side-spot .ss-ico{filter:drop-shadow(0 2px 5px #000a)}
+.side-spot .ss-ico{color:var(--brass-bright);filter:drop-shadow(0 2px 4px #000a)}
+.ss-ico svg,#muteBtn svg{display:block;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#muteBtn svg{width:17px;height:17px;margin:auto}
 .side-spot.live{border-color:#ffd76a}
 
 .rail-card .info-hint{margin-top:12px}
@@ -1123,7 +1123,7 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
     <span data-info="hdrbank">Bankroll <b id="hdrBank">$1,000</b></span>
     <span data-info="hdracc">Accuracy <b id="hdrAcc">·</b></span>
     <span id="hdrShoe" data-info="shoe">Shoe :</span>
-    <button class="mini" id="muteBtn" title="Mute all sound">🔊</button>
+    <button class="mini" id="muteBtn" title="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.4L12 6v12l-4.6-3.5H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/></svg></button>
   </div>
 </header>
 
@@ -1163,14 +1163,14 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
         <div class="seats" id="seats"></div>
       </div>
       <div class="side-row" id="sideRow" data-info="sidebets">
-        <div class="side-spot" data-sb="pp" data-info="sbpp"><span class="ss-ico">🎴</span><span class="ss-name">P PAIRS</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-pp">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
+        <div class="side-spot" data-sb="pp" data-info="sbpp"><span class="ss-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="6" width="9.4" height="13.4" rx="1.6" transform="rotate(-8 8.3 12.7)"/><rect x="11" y="4.6" width="9.4" height="13.4" rx="1.6" transform="rotate(8 15.7 11.3)"/></svg></span><span class="ss-name">P PAIRS</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-pp">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
       
-        <div class="side-spot" data-sb="t3" data-info="sb21"><span class="ss-ico">🃏</span><span class="ss-name">21+3</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-t3">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
-        <div class="side-spot" data-sb="ll" data-info="sbll"><span class="ss-ico">👑</span><span class="ss-name">LADIES</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-ll">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
-        <div class="side-spot" data-sb="rm" data-info="sbrm"><span class="ss-ico">💍</span><span class="ss-name">ROYAL</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-rm">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
-        <div class="side-spot" data-sb="lk" data-info="sblk"><span class="ss-ico">🍀</span><span class="ss-name">LUCKY²</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-lk">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
-        <div class="side-spot" data-sb="bu" data-info="sbbu"><span class="ss-ico">💥</span><span class="ss-name">BUSTER</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-bu">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
-        <div class="side-spot" data-sb="md" data-info="sbmd"><span class="ss-ico">🤝</span><span class="ss-name">MATCH</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-md">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
+        <div class="side-spot" data-sb="t3" data-info="sb21"><span class="ss-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4.5" width="8" height="12" rx="1.4" transform="rotate(-24 12 22)"/><rect x="8" y="4.5" width="8" height="12" rx="1.4" transform="rotate(24 12 22)"/><rect x="8" y="4.5" width="8" height="12" rx="1.4" fill="var(--sd)"/></svg></span><span class="ss-name">21+3</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-t3">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
+        <div class="side-spot" data-sb="ll" data-info="sbll"><span class="ss-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 16.5 3 7.5l5 4L12 5l4 6.5 5-4-1.2 9z"/><path d="M4.6 19.8h14.8"/></svg></span><span class="ss-name">LADIES</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-ll">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
+        <div class="side-spot" data-sb="rm" data-info="sbrm"><span class="ss-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5.2L12 20.5 3 9.2z"/><path d="M3 9.2h18M9.6 4 8 9.2l4 11.3 4-11.3L14.4 4"/></svg></span><span class="ss-name">ROYAL</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-rm">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
+        <div class="side-spot" data-sb="lk" data-info="sblk"><span class="ss-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.9" cy="7.9" r="3.3"/><circle cx="15.1" cy="7.9" r="3.3"/><circle cx="8.9" cy="14.1" r="3.3"/><circle cx="15.1" cy="14.1" r="3.3"/><path d="M12.6 12.4c.6 3.8 2 6.6 4.4 8.6"/></svg></span><span class="ss-name">LUCKY²</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-lk">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
+        <div class="side-spot" data-sb="bu" data-info="sbbu"><span class="ss-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.0 2.4 L13.8 7.8 L18.8 5.2 L16.2 10.2 L21.6 12.0 L16.2 13.8 L18.8 18.8 L13.8 16.2 L12.0 21.6 L10.2 16.2 L5.2 18.8 L7.8 13.8 L2.4 12.0 L7.8 10.2 L5.2 5.2 L10.2 7.8Z"/></svg></span><span class="ss-name">BUSTER</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-bu">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
+        <div class="side-spot" data-sb="md" data-info="sbmd"><span class="ss-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.8" cy="12" r="5.6"/><circle cx="15.2" cy="12" r="5.6"/></svg></span><span class="ss-name">MATCH</span><span class="ss-rtp"></span><span class="ss-amt" id="ssamt-md">&nbsp;</span><button class="ss-clear" title="Clear">×</button></div>
       </div>
       <div class="settings-strip">
 <div class="rail-card" id="rc-training">
@@ -2836,7 +2836,7 @@ const INFO={
   acthit:["Hit","Take another card. Key: H."],
   actstand:["Stand","Keep your total. Key: S."],
   actdouble:["Double","Double your bet and take one card. First two cards only. Key: D."],
-  actsplit:["Split","Split a pair into two hands with a second bet. Key: P."],
+  actsplit:["Split","Split a pair into two hands with a second bet. You can split up to three times, for four hands. Any two ten value cards count as a pair. Aces split once and get one card each. Key: P."],
   actsurr:["Surrender","Give up the hand for half your bet. Key: R."],
   mistakes:["Mistakes","Every decision this session that went against the book."],
   shoe:["The shoe","Cards deal from here. One card is burned face down at every shuffle."],
@@ -4320,7 +4320,7 @@ let fitT=null;
 window.addEventListener("resize",()=>{ clearTimeout(fitT); fitT=setTimeout(autoFit,120); });
 el("muteBtn").onclick=()=>{
   AU.muted=!AU.muted;
-  el("muteBtn").textContent=AU.muted?"🔇":"🔊";
+  el("muteBtn").innerHTML=AU.muted?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.4L12 6v12l-4.6-3.5H4z"/><path d="m16 9.6 4.8 4.8M20.8 9.6 16 14.4"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.4L12 6v12l-4.6-3.5H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
   if(AU.master) AU.master.gain.value=AU.muted?0:1;
 };
 

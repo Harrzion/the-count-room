@@ -69,13 +69,13 @@ On GitHub, open a pull request from `overnight` into `main` and merge it (or mer
 - Shoe no longer covers the DEALER label at 375px; strategy charts no longer clip at 375px; Bet Sizing answers in a three column grid.
 - Every new drill checked at 375 and 390 wide.
 
-## Needs Harrison's decision
+## Decided on November 28
 
-- Your bet chips beside each hand sit partly over the first card's lower left corner. Moving them below the cards like a real betting circle changes the table layout, so it was left alone.
-- Side bet circles use emoji icons, which look less premium than the rest of the table. Drawn icons would change their look, so they were left alone.
-- A reload no longer resets bankroll and stats (Reset in the Session card does). Say if a reload should start clean.
-- The hole card turn, chip stack, discard rack and result glow also run on lite. They are CSS only and light; they can be stripped in make-lite.py if lite should stay plainer. Lite grew from 193 KB to 247 KB.
-- Lite keeps music and sound effects (an earlier commit on main chose that, though the brief says lite has no music).
+- Bet chips stay on the first card of each hand; checked with other players at the table and with split and doubled hands.
+- Side bet circles redrawn as dark lacquer spots with a brass rim and line icons. The emoji icons are gone, and the mute button is a drawn speaker. The streak flame stays.
+- Split rules confirmed and written into the Split help: up to three splits (four hands), any two ten value cards are a pair, aces split once and get one card each.
+- A reload keeps bankroll and stats. Shuffle only reshuffles and resets the count.
+- Lite keeps music and sound effects.
 
 ## Ideas for later
 
