@@ -25,15 +25,22 @@ Preview (lite): https://raw.githack.com/Harrzion/the-count-room/overnight/lite.h
 - Graphics: settled hands react. Your winning hands glow gold, losing hands fade back, and your net for each hand (+$50, -$25, Push) rises over the cards.
 - Music bug: hats, snare and the deal sound let one full scale noise sample through before their envelope (audible tick, peaks near -3 dB on Casino Jazz). All noise and effect voices now start from silence. Measured offline: no sample jumps above 0.13, jazz peak now -10 dB.
 - Music arrangement: piano stomp gets claps on 2 and 4 in melody sections and a clap fill every 8 bars; synth pop gets a snare fill every 8 bars and crashes at section changes; casino jazz gets brushes on 2 and 4, a triplet fill and a crash when the melody enters; country ballad gets brushes in the chorus. Levels re-measured, unchanged within 0.5 dB.
+- Graphics: your bet chips now sit beside each of your hands during play (doubles add chips). At settle a win is paid in from the dealer side next to your bet, a loss is swept toward the dealer.
+- Music: upbeat lounge was only a 4 bar comp loop; now a 16 bar form with a vibraphone melody (call, answer, call doubled an octave down), soft kick, brushes and a pickup fill. Level unchanged (about -30 dB RMS, peak -9.6 dB).
+- Music: space organ gets a second melody in the loud half, soft star bells in the quiet half and filtered swells into and out of the loud section. Slow waltz gets a low counter line in the breath and second chorus, and brushes in the chorus. Levels re-measured, unchanged within 0.2 dB.
+- Feature: session is kept between visits (bankroll, all Session stats, Mistakes, bankroll graph), separately for full and lite, until Reset. The shoe always starts fresh.
+- Bug: half dollar amounts (after a surrender) showed as $987.5; money now shows cents when there are any ($987.50).
+- Bug: in Deck Estimation, True Count and Deviations drills a second click or Enter during the feedback pause scored the same question twice.
+- Feature: Basic Strategy drill (Count Drill tab). Random hand vs upcard, graded with the same book as the table for the rules set in Table Rules, filter for hard, soft or pairs, shows the book play and the reason, correct button highlighted. Checked on lite at 375px (no overflow, 44px targets).
 
 ## In progress
 - Nothing half-finished.
 
 ## Next up
-- Graphics: chips paid out to or collected from your hand at settle (the felt chip stack currently shows only while betting).
-- Music: slow waltz, lounge, space organ and dreamy waltz have not had an arrangement pass yet (counter melodies, section changes). A headless offline render check (OfflineAudioContext, all styles, RMS, peak, max sample step) is a quick way to verify any change.
-- Feature ideas: remember session stats and bankroll between visits; deck estimation drill could reuse the new table discard rack look (Count Drill already has a deck estimation mode).
+- Music: dreamy waltz is the only style without an arrangement pass; it uses voices Harrison designed, so it was left alone. A headless offline render check (OfflineAudioContext per style, RMS, peak, max sample step) is the quick way to verify any music change.
+- Feature ideas: Basic Strategy drill could weight toward hands in the Mistakes list; deck estimation drill could reuse the table discard rack look; side bet chips could get the same pay and sweep treatment as the main bet.
 
 ## Needs Harrison's decision
+- Session persistence means a reload no longer resets the bankroll and stats. Reset in the Session card clears it. Say if a reload should start clean instead.
 - The hole card flip, chip stack, discard rack and result glow also run on lite. They are CSS only and light, so they were kept there; strip them in make-lite.py if lite should stay plainer.
 - Work brief says lite has no music; lite currently keeps music and sound effects (an earlier commit chose that). Left as is.
