@@ -334,6 +334,7 @@ main{flex:1;display:flex;flex-direction:column}
 }
 .switch{position:relative;width:36px;height:20px;flex:none}
 .switch input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2;margin:0}
+.dc .switch input{inset:-12px -6px}
 .switch i{position:absolute;inset:0;border-radius:20px;background:#3a3e46;transition:.15s}
 .switch i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#c8cbd2;transition:.15s}
 .switch input:checked + i{background:var(--brass)}
@@ -1054,6 +1055,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
   footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 }
 @media (max-width:400px){
+  #charts{padding-left:12px;padding-right:12px}
+  .chart-block,.charts-scroll{min-width:0}
+  .strategy-table th,.strategy-table td{min-width:29px}
   .shoe-visual{width:88px;right:6px}
   .sh-window{width:36px}
   .sh-roller{right:22px}
