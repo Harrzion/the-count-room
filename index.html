@@ -1349,7 +1349,10 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       <div class="dc" data-info="drgroup">Cards per flash
         <select id="drGroup"><option selected>1</option><option>2</option><option>3</option></select>
       </div>
-      <div class="dc" style="min-width:170px" data-info="drspeed">Speed: <span class="speed-val" id="drSpeedVal">1.0s</span>
+      <div class="dc" data-info="drpace">Pace
+        <select id="drPace"><option value="timed" selected>Timed flashes</option><option value="self">Your pace</option></select>
+      </div>
+      <div class="dc" style="min-width:170px" data-info="drspeed" id="drSpeedBox">Speed: <span class="speed-val" id="drSpeedVal">1.0s</span>
         <input type="range" id="drSpeed" min="200" max="2500" step="50" value="1000">
       </div>
       <div class="dc" data-info="drlive">Live count
@@ -2725,6 +2728,7 @@ const INFO={
   drsystem:["Drill system","The counting system used in the drill."],
   drgroup:["Cards per flash","How many cards flash at once."],
   drspeed:["Drill speed","How long each flash stays on screen."],
+  drpace:["Pace","Timed flashes cards at the speed you set. Your pace shows the next cards when you tap the cards or press Space, and times the whole run. Your best time with a correct count is kept for each system, deck count and cards per flash."],
   drlive:["Live count","Shows the correct running count while you drill."],
   drun:["Run the Deck","Cards flash at your speed. Keep the count and enter it at the end."],
   dbs:["Basic Strategy","A hand against a dealer upcard. Pick the book play for the table rules you have set. No count involved, this is the base every index play is built on."],
@@ -2831,19 +2835,32 @@ document.addEventListener("keydown",e=>{
 const D={running:false,timer:null,shoe:[],pos:0,rc:0,sys:"Hi-Lo",group:1,seen:0};
 el("drSpeed").oninput=e=>el("drSpeedVal").textContent=(e.target.value/1000).toFixed(1)+"s";
 el("drStart").onclick=startDrill;
+el("drPace").onchange=e=>{ el("drSpeedBox").style.opacity=e.target.value==="self"?".35":""; el("drSpeed").disabled=e.target.value==="self"; };
+el("drStage").addEventListener("click",()=>{ if(D.running&&D.self) flashNext(); });
+document.addEventListener("keydown",e=>{
+  if(!D.running||!D.self||!el("drill").classList.contains("on")) return;
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+  if(e.code==="Space"||e.key==="ArrowRight"){ e.preventDefault(); flashNext(); }
+});
+// Best self paced times with a correct count, per system, decks and cards per flash.
+const BEST_KEY="countroom.besttimes";
+function bestTimes(){ try{ return JSON.parse(localStorage.getItem(BEST_KEY)||"{}")||{}; }catch(e){ return {}; } }
 el("drStop").onclick=()=>finishDrill(true);
 
 function startDrill(){
   const decks=+el("drDecks").value;
   D.sys=el("drSystem").value;
   D.group=+el("drGroup").value;
+  D.self=el("drPace").value==="self"; D.decks=decks;
   D.shoe=buildShoe(decks); D.pos=0; D.seen=0;
   const sys=SYSTEMS[D.sys];
   D.rc=sys.bal?0:sys.irc(decks);
   D.running=true;
   el("drStart").disabled=true; el("drStop").disabled=false;
   if(!sys.bal) toast(`${D.sys} is unbalanced: start your count at ${D.rc}`,"",3200);
+  if(document.activeElement) document.activeElement.blur();
   flashNext();
+  D.t0=performance.now();
 }
 function flashNext(){
   if(!D.running) return;
@@ -2858,18 +2875,20 @@ function flashNext(){
     D.seen++;
     stage.appendChild(cardEl(c,true));
   }
-  el("drProgress").textContent=`${D.seen} / ${D.shoe.length} cards`;
+  el("drProgress").textContent=`${D.seen} / ${D.shoe.length} cards`+(D.self&&D.seen<=D.group?(matchMedia("(pointer:coarse)").matches?" · tap the cards for the next":" · click the cards or press Space for the next"):"");
   el("drLiveCount").textContent=el("drLive").checked?`count ${D.rc>0?"+":""}${D.rc}`:"";
-  D.timer=setTimeout(flashNext,+el("drSpeed").value);
+  if(!D.self) D.timer=setTimeout(flashNext,+el("drSpeed").value);
 }
 function finishDrill(stopped){
+  const secs=D.self&&D.t0?(performance.now()-D.t0)/1000:null;
+  const timed=secs!==null&&!stopped;
   D.running=false; clearTimeout(D.timer);
   el("drStart").disabled=false; el("drStop").disabled=true;
   const stage=el("drStage");
   stage.querySelectorAll(".card").forEach(c=>c.remove());
   el("drProgress").textContent=""; el("drLiveCount").textContent="";
   el("quizTitle").textContent="Drill complete";
-  el("quizPrompt").textContent=`${D.seen} cards shown (${D.sys}). What is the running count?`;
+  el("quizPrompt").textContent=`${D.seen} cards shown (${D.sys})${timed?" in "+secs.toFixed(1)+"s":""}. What is the running count?`;
   el("quizResult").style.display="none";
   el("quizInput").value=""; el("quizInput").step="1"; el("quizInput").placeholder="0";
   el("quizModal").classList.add("show");
@@ -2883,8 +2902,17 @@ function finishDrill(stopped){
     const r=el("quizResult");
     r.style.display="block";
     r.style.color=ok?"var(--good)":"var(--bad)";
+    let timeNote="";
+    if(timed){
+      const key=D.sys+"|"+D.decks+"|"+D.group, best=bestTimes(), prev=best[key];
+      if(ok&&(!prev||secs<prev)){
+        best[key]=Math.round(secs*10)/10;
+        try{ localStorage.setItem(BEST_KEY,JSON.stringify(best)); }catch(e){}
+        timeNote=` Time <b>${secs.toFixed(1)}s</b>, ${prev?"a new best (was "+prev.toFixed(1)+"s)":"your first best time"}.`;
+      }else timeNote=` Time <b>${secs.toFixed(1)}s</b>`+(prev?`, best ${prev.toFixed(1)}s`:"")+(ok?".":". Times count only with a correct count.");
+    }
     r.innerHTML=(ok?"✓ Nailed it. ":"✗ Off. ")+`The count after ${D.seen} cards is <b>${D.rc>0?"+":""}${D.rc}</b>.`+
-      (D.seen===D.shoe.length&&SYSTEMS[D.sys].bal?" A full balanced shoe always ends at 0: good self-check.":"");
+      (D.seen===D.shoe.length&&SYSTEMS[D.sys].bal?" A full balanced shoe always ends at 0: good self-check.":"")+timeNote;
     renderStats();
     resetQuizHandler();
   };
