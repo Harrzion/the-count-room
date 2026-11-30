@@ -506,7 +506,8 @@ td.P{background:#8fd19e} td.Rh,td.Rs,td.Rp{background:#e39a90}
 .drill-fb{min-height:24px;text-align:center;font-size:14px;font-family:var(--mono);margin-top:10px}
 .drill-fb.good{color:var(--good)} .drill-fb.bad{color:var(--bad)}
 .dev-opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.bs-deal{display:flex;gap:56px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.bs-you{margin:18px 0 6px}
+.bs-q{margin-top:16px}
 .bs-side{display:flex;flex-direction:column;align-items:center;gap:8px}
 .bs-side>span{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:#e9dca690}
 .bs-side .hand-cards{min-width:var(--card-w)}
@@ -1463,11 +1464,9 @@ option,optgroup{background-color:#15171c;color:var(--cream)}
       </div>
       <div class="stage">
         <div style="padding:22px 16px">
-          <div class="bs-deal">
-            <div class="bs-side"><span>Dealer</span><div class="hand-cards" id="bsDealer"></div></div>
-            <div class="bs-side"><span>You</span><div class="hand-cards" id="bsYou"></div></div>
-          </div>
+          <div class="bs-side"><span>Dealer</span><div class="hand-cards" id="bsDealer"></div></div>
           <div class="drill-q bs-q" id="bsQ"></div>
+          <div class="bs-side bs-you"><span>You</span><div class="hand-cards" id="bsYou"></div></div>
           <div class="dev-opts" id="bsOpts"></div>
           <div class="drill-fb" id="bsFb"></div>
         </div>
