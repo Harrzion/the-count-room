@@ -4037,8 +4037,20 @@ const DEVQ=[
   ["Insurance: dealer shows A","I",3]
 ];
 const DEVQ_FAB4=[["14 vs 10","R",3],["15 vs 10","R",0],["15 vs 9","R",2],["15 vs A","R",1]];
-const DEVBTN={R:["Surrender","Hit"],S:["Stand","Hit"],D:["Double","Hit"],P:["Split","Stand"],I:["Take it","Decline"]};
 const DEVST={cur:null,n:0,ok:0};
+const DEV_ACTS=[["Hit","H","a-hit"],["Stand","S","a-stand"],["Double","D","a-double"],["Split","P","a-split"],["Surrender","R","a-surr"]];
+const DEV_ABOVE={R:"Surrender",S:"Stand",D:"Double",P:"Split"};
+function devPick(label){
+  if(!DEVST.cur||DEVST.cur.done) return;
+  DEVST.cur.done=true;
+  const ok=label===DEVST.cur.ans;
+  DEVST.n++; if(ok){DEVST.ok++; sfxTick();} else sfxWrong();
+  el("devScore").textContent=`${DEVST.ok} / ${DEVST.n}`;
+  const fb=el("devFb");
+  fb.className="drill-fb "+(ok?"good":"bad");
+  fb.textContent=(ok?"✓ ":"✗ ")+DEVST.cur.ans+", index is "+(DEVST.cur.idx>0?"+":"")+DEVST.cur.idx;
+  setTimeout(newDevQ,1400);
+}
 function newDevQ(){
   const set=el("devSet").value;
   const pool=set==="fab4"?DEVQ_FAB4:set==="both"?DEVQ.concat(DEVQ_FAB4):DEVQ;
@@ -4047,29 +4059,39 @@ function newDevQ(){
   const h17=!S.cfg.s17;
   if(h17&&(q[0]==="11 vs A"||q[0]==="15 vs A")) q[2]=-1;
   const tc=q[2]+Math.floor(Math.random()*5)-2;
-  DEVST.cur={kind:q[1],idx:q[2],tc};
-  el("devQ").innerHTML=`${q[0]} &nbsp;·&nbsp; <span style="white-space:nowrap">TC ${tc>0?"+":""}${tc}</span><small>Hi-Lo · dealer ${h17?"hits":"stands on"} soft 17${q[1]==="R"?" · late surrender":""} · best play?</small>`;
+  const kind=q[1];
+  const ans=kind==="I"
+    ? (tc>=q[2]?"Take it":"Decline")
+    : (tc>=q[2]?DEV_ABOVE[kind]:(kind==="P"?"Stand":"Hit"));
+  DEVST.cur={kind,idx:q[2],tc,ans};
+  const rules=`Hi-Lo · dealer ${h17?"hits":"stands on"} soft 17${kind==="I"?"":(kind==="R"?" · late surrender":" · no surrender")}`;
+  el("devQ").innerHTML=`${q[0]} &nbsp;·&nbsp; <span style="white-space:nowrap">TC ${tc>0?"+":""}${tc}</span><small>${rules} · best play?</small>`;
   el("devFb").textContent=""; el("devFb").className="drill-fb";
   const opts=el("devOpts"); opts.innerHTML="";
-  DEVBTN[q[1]].forEach((label,i)=>{
+  const btns=kind==="I"
+    ? [["Take it","←","a-double"],["Decline","→","a-surr"]]
+    : DEV_ACTS;
+  for(const [label,key,cls] of btns){
     const b=document.createElement("button");
-    b.className="act "+(i===0?"a-double":"a-surr");
-    b.innerHTML=label+` <span style="opacity:.6;font-size:11px">(${i===0?"←":"→"})</span>`;
-    b.onclick=()=>{
-      if(DEVST.cur.done) return;
-      DEVST.cur.done=true;
-      const correct=DEVST.cur.tc>=DEVST.cur.idx?0:1;
-      const ok=i===correct;
-      DEVST.n++; if(ok){DEVST.ok++; sfxTick();} else sfxWrong();
-      el("devScore").textContent=`${DEVST.ok} / ${DEVST.n}`;
-      const fb=el("devFb");
-      fb.className="drill-fb "+(ok?"good":"bad");
-      fb.textContent=(ok?"✓ ":"✗ ")+DEVBTN[DEVST.cur.kind][correct]+", index is "+(DEVST.cur.idx>0?"+":"")+DEVST.cur.idx;
-      setTimeout(newDevQ,1400);
-    };
+    b.className="act "+cls;
+    b.innerHTML=label+` <span style="opacity:.6;font-size:11px">(${key})</span>`;
+    b.onclick=()=>devPick(label);
     opts.appendChild(b);
-  });
+  }
 }
+document.addEventListener("keydown",e=>{
+  const pane=el("dmDev");
+  if(!pane||!pane.offsetParent||!DEVST.cur||DEVST.cur.done) return;
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(DEVST.cur.kind==="I"){
+    if(e.key==="ArrowLeft") devPick("Take it");
+    if(e.key==="ArrowRight") devPick("Decline");
+    return;
+  }
+  const map={h:"Hit",s:"Stand",d:"Double",p:"Split",r:"Surrender"};
+  const a=map[e.key.toLowerCase()];
+  if(a){ e.preventDefault(); devPick(a); }
+});
 el("devNew").onclick=newDevQ;
 el("devSet").onchange=newDevQ;
 /* basic strategy drill, graded with the same book the table uses */
